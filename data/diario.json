@@ -179,9 +179,126 @@
     "p": 0.1,
     "c": 9.8,
     "f": 0
+   },
+   {
+    "m": "Comida",
+    "n": "Croqueta de sobrasada y miel",
+    "q": "1",
+    "k": 120,
+    "p": 3,
+    "c": 10,
+    "f": 7.5
+   },
+   {
+    "m": "Comida",
+    "n": "Panipuris de carne mechada con salsa",
+    "q": "2",
+    "k": 140,
+    "p": 7,
+    "c": 12,
+    "f": 7
+   },
+   {
+    "m": "Comida",
+    "n": "Panipuri de salmón",
+    "q": "1",
+    "k": 60,
+    "p": 3,
+    "c": 5,
+    "f": 3
+   },
+   {
+    "m": "Comida",
+    "n": "Tartar de salmón con salsa de aguacate",
+    "q": "≈1 tapa (80 g salmón)",
+    "k": 200,
+    "p": 14,
+    "c": 3,
+    "f": 15
+   },
+   {
+    "m": "Comida",
+    "n": "Secreto de cerdo",
+    "q": "≈80 g",
+    "k": 270,
+    "p": 15,
+    "c": 0,
+    "f": 23.5
+   },
+   {
+    "m": "Comida",
+    "n": "Patatas fritas",
+    "q": "≈100 g",
+    "k": 300,
+    "p": 3.5,
+    "c": 38,
+    "f": 15
+   },
+   {
+    "m": "Comida",
+    "n": "Gambón",
+    "q": "1",
+    "k": 25,
+    "p": 5,
+    "c": 0,
+    "f": 0.5
+   },
+   {
+    "m": "Comida",
+    "n": "Huevo frito",
+    "q": "½",
+    "k": 50,
+    "p": 3,
+    "c": 0.2,
+    "f": 4.2
+   },
+   {
+    "m": "Comida",
+    "n": "Salsa ajada",
+    "q": "≈15 g",
+    "k": 120,
+    "p": 0,
+    "c": 1,
+    "f": 13
+   },
+   {
+    "m": "Comida",
+    "n": "Pan",
+    "q": "2 trozos (≈60 g)",
+    "k": 160,
+    "p": 5,
+    "c": 31,
+    "f": 1
+   },
+   {
+    "m": "Comida",
+    "n": "Zamburiñas con salsa de perejil y yuzu",
+    "q": "2",
+    "k": 80,
+    "p": 7,
+    "c": 2,
+    "f": 5
+   },
+   {
+    "m": "Comida",
+    "n": "Tarta de queso parmesano",
+    "q": "1 trozo (≈100 g)",
+    "k": 350,
+    "p": 8,
+    "c": 25,
+    "f": 24
+   },
+   {
+    "m": "Comida",
+    "n": "Tiramisú con mousse de chocolate",
+    "q": "1 trozo (≈100 g)",
+    "k": 330,
+    "p": 5,
+    "c": 33,
+    "f": 20
    }
   ],
-  "note": "Supuesto: leche semidesnatada sin azúcar y ½ aguacate, estimado por la foto.",
-  "at": "2026-11-28T12:38:19.313Z"
+  "note": "Comida de restaurante: raciones de tapa estimadas; postres como trozo entero de ≈100 g.",
+  "at": "2026-11-28T15:53:27.882Z"
  }
 }
