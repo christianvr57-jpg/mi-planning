@@ -255,9 +255,10 @@
       const t = STRENGTH[k], ci = t.weekCol[s.week];
       const rows = t.rows.filter((r) => parseScheme(r.values[ci]));
       rows.forEach((r, i) => {
-        const prev = lastSets(r.ex, s.date);
+        const ex = exSwap(r.ex, s.id);
+        const prev = lastSets(ex, s.date);
         const sug = suggestKg(k, parseScheme(r.values[ci]), prev);
-        const lines = [`${i + 1}/${rows.length} ${shortEx(r.ex)}`, r.values[ci]];
+        const lines = [`${i + 1}/${rows.length} ${shortEx(ex)}`, r.values[ci]];
         if (sug) lines.push(`Hoy: ${kgStr(sug.kg)} kg${sug.up ? " (sube)" : ""}`);
         if (prev) lines.push(`Ult: ${prev.text}`);
         notes.splice(notes.length, 0, { title: shortEx(r.ex), text: lines.map(watchTxt).join("|"), ex: true });
@@ -289,8 +290,8 @@
     "Curl femoral": ["Curl femoral", "Femoral"], "Gemelo sentado": ["Gemelo sent", "Gem sent"], "Elevación de piernas colgado": ["Elev piernas", "Elev pier"],
   };
   // Descanso entre series: básicos pesados 3', multiarticulares 2', aislamiento 90" o 60"
-  const REST_RULES = [[/sentadilla trasera|peso muerto convencional|press banca/i, "3m"],
-    [/dominadas|press militar|remo con barra|press inclinado|jalón|remo en polea|fondos|prensa|rumano|búlgara|hip thrust/i, "2m"],
+  const REST_RULES = [[/sentadilla (trasera|frontal|en multipower)|sentadilla hack|peso muerto (convencional|sumo|con barra)|press banca(?! agarre)/i, "3m"],
+    [/dominadas|press militar|press de hombro|press arnold|remo|press inclinado|press declinado|press banca|jalón|fondos|prensa|rumano|búlgara|zancadas|subidas|buenos días|hip thrust|puente de glúteo/i, "2m"],
     [/extensión de cuádriceps|curl femoral|curl con barra|press francés|curl inclinado|aperturas/i, "90s"]];
   const restFor = (ex) => (REST_RULES.find(([re]) => re.test(ex)) || [, "60s"])[1];
   const restLabel = (r) => r.replace("m", "'").replace("s", "\"");
@@ -343,8 +344,9 @@
       STRENGTH[k].rows.forEach((r) => {
         const sc = parseScheme(r.values[ci]);
         if (!sc) return;
-        const sug = suggestKg(k, sc, lastSets(r.ex, s.date));
-        lines.push(exLine(r.ex, r.values[ci], sug ? sug.kg : null));
+        const ex = exSwap(r.ex, s.id);
+        const sug = suggestKg(k, sc, lastSets(ex, s.date));
+        lines.push(exLine(ex, r.values[ci], sug ? sug.kg : null));
       });
     });
     if (!lines.length) return runLines(s); // días solo de carrera
@@ -510,8 +512,10 @@
     if (m2) return { sets: +m2[1], reps: null };
     return { sets: 3, reps: null };
   }
-  const isDumbbell = (ex) => /mancuerna|martillo|laterales/i.test(ex);
-  const isBodyweight = (ex) => /dominadas|fondos/i.test(ex);
+  const isDumbbell = (ex) => /mancuerna|martillo|laterales|arnold/i.test(ex);
+  const isBodyweight = (ex) => /dominadas(?! asistidas)|fondos en paralelas|rodillas en paralelas|plancha/i.test(ex);
+  // Ejercicio que se hace de verdad: cambio de esta sesión, cambio fijo («siempre») o el del plan
+  const exSwap = (ex, sid) => ((Store.settings.exSwapDay || {})[sid] || {})[ex] || (Store.settings.exSwaps || {})[ex] || ex;
   const kgStr = (n) => (n == null ? "PC" : fmtNum(n, 2));
   const e1rm = (kg, reps) => (kg && reps ? kg * (1 + Math.min(reps, 12) / 30) : 0);
 
@@ -553,35 +557,69 @@
     const head = `<div class="row-between"><h3><span class="fbadge">${k}</span>${esc(t.label)}</h3><span class="pill">${t.cols[ci]}</span></div>
       ${t.note ? `<p class="muted tiny">${esc(t.note)}</p>` : ""}`;
     if (!editable) {
-      return `<div class="strength">${head}<div class="exlist">${t.rows.map((r) =>
-        `<div class="ex">${exThumb(r.ex)}<div class="ex-name">${esc(r.ex)}</div><div class="ex-sets">${esc(r.values[ci])}</div></div>`).join("")}</div></div>`;
+      return `<div class="strength">${head}<div class="exlist">${t.rows.map((r) => { const ex = exSwap(r.ex, sessionId);
+        return `<div class="ex">${exThumb(ex)}<div class="ex-name">${esc(ex)}${ex !== r.ex ? `<small class="swapped">en vez de ${esc(r.ex)}</small>` : ""}</div><div class="ex-sets">${esc(r.values[ci])}</div></div>`; }).join("")}</div></div>`;
     }
     return `<div class="strength" data-block="${k}">${head}
-      <p class="muted tiny how">Ajusta <b>peso</b> y <b>reps</b> y toca la serie al acabarla. Se guarda sola. Para corregir una, tócala otra vez.</p>
-      ${t.rows.map((r) => {
-        const scheme = parseScheme(r.values[ci]);
-        if (!scheme) return "";
-        const prev = lastSets(r.ex, s.date);
-        const sug = suggestKg(k, scheme, prev);
-        const saved = log?.sets?.[r.ex] || [];
-        const n = Math.max(scheme.sets, saved.length);
-        const last = saved[saved.length - 1];
-        const kg0 = last ? last.kg : sug?.kg ?? (prev?.sets ? prev.sets[prev.sets.length - 1].kg : null);
-        const reps0 = last?.reps ?? scheme.reps ?? prev?.sets?.[0]?.reps ?? null;
-        const unit = isDumbbell(r.ex) ? "kg/manc." : isBodyweight(r.ex) ? "lastre kg" : "kg";
-        return `<div class="exlog" data-ex="${esc(r.ex)}" data-reps="${scheme.reps ?? ""}">
-          <div class="exlog-head">${exThumb(r.ex)}<div class="ex-name">${esc(r.ex)}<small class="target">${esc(r.values[ci])} · descanso ${restLabel(restFor(r.ex))}</small></div><span class="exlog-stat"></span></div>
-          ${prev ? `<div class="exlog-prev">Última · ${fmtDate(prev.date)}: <b>${esc(prev.text)}</b>${sug?.up ? ` · <span class="up">↑ toca subir</span>` : ""}</div>` : ""}
-          ${!saved.length && log?.loads?.[r.ex] ? `<div class="exlog-prev">Anotado: <b>${esc(log.loads[r.ex])}</b></div>` : ""}
-          <div class="pick">
-            <div class="pk"><span>Peso <small>${unit}</small></span><div class="stepper"><button type="button" data-kstep="-2.5" aria-label="Menos 2,5 kg">−</button><input class="kg" inputmode="decimal" value="${kg0 != null ? fmtNum(kg0, 2) : ""}" placeholder="${isBodyweight(r.ex) ? "0" : "kg"}" aria-label="Peso"><button type="button" data-kstep="2.5" aria-label="Más 2,5 kg">+</button></div></div>
-            <div class="pk"><span>Reps</span><div class="stepper"><button type="button" data-rstep="-1" aria-label="Una rep menos">−</button><input class="reps" inputmode="numeric" value="${reps0 ?? ""}" placeholder="reps" aria-label="Repeticiones"><button type="button" data-rstep="1" aria-label="Una rep más">+</button></div></div>
-          </div>
-          <div class="schips">${Array.from({ length: n }, (_, i) => setChip(i, saved[i])).join("")}<button type="button" class="sc add" data-act="add" aria-label="Añadir serie">+</button></div>
-        </div>`;
-      }).join("")}
+      <p class="muted tiny how">Ajusta <b>peso</b> y <b>reps</b> y toca la serie al acabarla. Se guarda sola. Para corregir una, tócala otra vez. ¿Lo haces en otra máquina? Toca <b>⇄</b> para cambiar el ejercicio.</p>
+      ${t.rows.map((r) => exlogHtml(k, r, ci, s, log)).join("")}
       <div class="block-total"></div>
     </div>`;
+  }
+
+  // Un ejercicio del registro. name: el que se hace (si se acaba de cambiar); savedIn: series ya hechas que se conservan
+  function exlogHtml(k, r, ci, s, log, name, savedIn) {
+    const scheme = parseScheme(r.values[ci]);
+    if (!scheme) return "";
+    const ex = name || exSwap(r.ex, s.id);
+    const prev = lastSets(ex, s.date);
+    const sug = suggestKg(k, scheme, prev);
+    const saved = savedIn || log?.sets?.[ex] || [];
+    const n = Math.max(scheme.sets, saved.length);
+    const last = saved[saved.length - 1];
+    const kg0 = last ? last.kg : sug?.kg ?? (prev?.sets ? prev.sets[prev.sets.length - 1].kg : null);
+    const reps0 = last?.reps ?? scheme.reps ?? prev?.sets?.[0]?.reps ?? null;
+    const unit = isDumbbell(ex) ? "kg/manc." : isBodyweight(ex) ? "lastre kg" : "kg";
+    return `<div class="exlog" data-ex="${esc(ex)}" data-orig="${esc(r.ex)}" data-k="${k}" data-reps="${scheme.reps ?? ""}">
+      <div class="exlog-head">${exThumb(ex)}<div class="ex-name">${esc(ex)}${ex !== r.ex ? `<small class="swapped">en vez de ${esc(r.ex)}</small>` : ""}<small class="target">${esc(r.values[ci])} · descanso ${restLabel(restFor(ex))}</small></div><span class="exlog-stat"></span><button type="button" class="swapbtn" data-exswap aria-label="Cambiar ${esc(ex)} por otro ejercicio">⇄</button></div>
+      ${prev ? `<div class="exlog-prev">Última · ${fmtDate(prev.date)}: <b>${esc(prev.text)}</b>${sug?.up ? ` · <span class="up">↑ toca subir</span>` : ""}</div>` : ex !== r.ex ? `<div class="exlog-prev">Primera vez con este ejercicio: elige un peso con el que llegues al RIR que pide.</div>` : ""}
+      ${!saved.length && log?.loads?.[ex] ? `<div class="exlog-prev">Anotado: <b>${esc(log.loads[ex])}</b></div>` : ""}
+      <div class="pick">
+        <div class="pk"><span>Peso <small>${unit}</small></span><div class="stepper"><button type="button" data-kstep="-2.5" aria-label="Menos 2,5 kg">−</button><input class="kg" inputmode="decimal" value="${kg0 != null ? fmtNum(kg0, 2) : ""}" placeholder="${isBodyweight(ex) ? "0" : "kg"}" aria-label="Peso"><button type="button" data-kstep="2.5" aria-label="Más 2,5 kg">+</button></div></div>
+        <div class="pk"><span>Reps</span><div class="stepper"><button type="button" data-rstep="-1" aria-label="Una rep menos">−</button><input class="reps" inputmode="numeric" value="${reps0 ?? ""}" placeholder="reps" aria-label="Repeticiones"><button type="button" data-rstep="1" aria-label="Una rep más">+</button></div></div>
+      </div>
+      <div class="schips">${Array.from({ length: n }, (_, i) => setChip(i, saved[i])).join("")}<button type="button" class="sc add" data-act="add" aria-label="Añadir serie">+</button></div>
+    </div>`;
+  }
+
+  // Hoja para elegir un ejercicio parecido. onPick(nombre, "sesion" | "siempre")
+  function openExSwap(orig, current, onPick) {
+    const fixed = (Store.settings.exSwaps || {})[orig];
+    const opts = [orig, ...(EX_ALTS[orig] || [])];
+    if (!opts.includes(current)) opts.push(current);
+    const thumb = (ex) => GYM_MEDIA[ex] ? `<span class="exthumb"><img src="img/ex/${GYM_MEDIA[ex][0]}/0.jpg" alt="" loading="lazy"></span>` : `<span class="exthumb none">⇄</span>`;
+    const row = (ex) => `<button type="button" class="swaprow ${ex === current ? "on" : ""}" data-pick="${esc(ex)}">${thumb(ex)}<span class="ex-name">${esc(ex)}<small>${ex === orig ? "El del plan" : GYM_MEDIA[ex] ? esc(GYM_MEDIA[ex][1]) : "Tuyo"}</small></span>${ex === current ? "<b>✓</b>" : ""}</button>`;
+    openSheetHtml("Cambiar ejercicio", `<p class="muted">Parecidos a <b>${esc(orig)}</b>. Las series y los pesos se guardan con el que elijas, así cada uno tiene su progreso.</p>
+      <div class="seg swapscope"><button type="button" data-scope="sesion" class="on">Solo hoy</button><button type="button" data-scope="siempre">Siempre</button></div>
+      <p class="muted tiny" id="scopeHint">Solo cambia en esta sesión.</p>
+      <div class="swaplist">${opts.map(row).join("")}</div>
+      <label for="swapOther">Otro ejercicio</label>
+      <div class="swapother"><input id="swapOther" placeholder="p. ej. Press pecho Hammer" autocomplete="off"><button type="button" class="btn primary" id="swapOk">Usar</button></div>
+      ${fixed ? `<p class="muted tiny">Lo tienes cambiado siempre por <b>${esc(fixed)}</b>. Para volver al del plan, marca «Siempre» y elige «${esc(orig)}».</p>` : ""}`);
+    const sh = document.querySelector(".sheet-wrap");
+    let scope = "sesion";
+    sh.querySelector(".swapscope").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-scope]"); if (!b) return;
+      scope = b.dataset.scope;
+      sh.querySelectorAll("[data-scope]").forEach((x) => x.classList.toggle("on", x === b));
+      sh.querySelector("#scopeHint").textContent = scope === "siempre" ? "Se cambia hoy y en todas las próximas sesiones con este ejercicio." : "Solo cambia en esta sesión.";
+    });
+    const done = (ex) => { closeSheet(); onPick(ex, scope); };
+    sh.querySelector(".swaplist").addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (b) done(b.dataset.pick); });
+    const other = sh.querySelector("#swapOther");
+    const useOther = () => { const v = other.value.trim().replace(/\s+/g, " "); if (!v) { other.focus(); return; } done(v.charAt(0).toUpperCase() + v.slice(1)); };
+    sh.querySelector("#swapOk").onclick = useOther;
+    other.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); useOther(); } });
   }
 
   // Ficha de una serie: vacía (pendiente) o hecha con su peso × reps
@@ -602,10 +640,10 @@
       block.querySelectorAll(".exlog").forEach((e) => { const ss = readSets(e); ts += ss.length; tv += setsStats(ss).vol; });
       block.querySelector(".block-total").innerHTML = ts ? `<span>Total sesión</span><b>${ts} series · ${fmtNum(tv, 0)} kg</b>` : "";
     };
-    root.querySelectorAll(".exlog").forEach((ex) => {
+    const bindOne = (ex) => {
       refresh(ex);
       ex.addEventListener("click", (e) => {
-        const b = e.target.closest("button"); if (!b) return;
+        const b = e.target.closest("button"); if (!b || b.hasAttribute("data-exswap") || b.hasAttribute("data-exmedia")) return;
         const kg = ex.querySelector(".kg"), reps = ex.querySelector(".reps");
         if (b.dataset.kstep) { kg.value = fmtNum(Math.max(0, (num(kg.value) ?? 0) + Number(b.dataset.kstep)), 2); return; }
         if (b.dataset.rstep) { reps.value = Math.max(0, (num(reps.value) ?? num(ex.dataset.reps) ?? 0) + Number(b.dataset.rstep)); return; }
@@ -626,7 +664,9 @@
         refresh(ex);
         if (onChange) onChange();
       });
-    });
+    };
+    root.querySelectorAll(".exlog").forEach(bindOne);
+    return bindOne;
   }
 
   // Lee las series hechas (fichas marcadas)
@@ -838,7 +878,31 @@
       if (!Object.keys(sets).length && !cur.status) { if (Store.getLog(id)) Store.deleteLog(id); return; }
       Store.setLog(id, { week: s.week, date: s.date, title: s.title, ...cur, status: cur.status || "partial", sets, loads });
     };
-    bindSets(form, autosave);
+    const bindOne = bindSets(form, autosave);
+    // Cambiar un ejercicio por otro parecido: se rehace solo esa ficha y se conservan las series ya hechas
+    form.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-exswap]"); if (!b) return;
+      const el = b.closest(".exlog"), orig = el.dataset.orig, cur = el.dataset.ex;
+      openExSwap(orig, cur, (pick, scope) => {
+        const day = { ...(Store.settings.exSwapDay || {}) }, swaps = { ...(day[id] || {}) }, perm = { ...(Store.settings.exSwaps || {}) };
+        if (scope === "siempre") {
+          if (pick === orig) delete perm[orig]; else perm[orig] = pick;
+          Store.setSetting("exSwaps", perm);
+          delete swaps[orig];
+        } else if (pick === (perm[orig] || orig)) delete swaps[orig];
+        else swaps[orig] = pick;
+        if (Object.keys(swaps).length) day[id] = swaps; else delete day[id];
+        Store.setSetting("exSwapDay", day);
+        const done = readSets(el);
+        const lg = Store.getLog(id);
+        if (lg?.loads?.[cur]) { const loads = { ...lg.loads }; delete loads[cur]; Store.setLog(id, { ...lg, loads }); }
+        const k = el.dataset.k, t = STRENGTH[k], r = t.rows.find((x) => x.ex === orig);
+        el.insertAdjacentHTML("afterend", exlogHtml(k, r, t.weekCol[s.week], s, Store.getLog(id), pick, done.length ? done : null));
+        const nu = el.nextElementSibling; el.remove();
+        bindOne(nu); autosave();
+        toast(pick === orig ? "Vuelves al ejercicio del plan" : `Cambiado por ${pick}${scope === "siempre" ? " · siempre" : ""} ✓`);
+      });
+    });
     paintStrava();
     if ($("#cpStrava")) $("#cpStrava").onclick = () => { if (!stx.value) { toast("Aún no has marcado ninguna serie"); return; } copy(stx.value, $("#cpStrava")); };
     // Carrera desde Strava: se rellena sola al abrir si aún no hay km, o con el botón
@@ -1032,7 +1096,7 @@
       </tbody></table>`;
   }
   function strengthProgressSection() {
-    const exs = [...new Set(STRENGTH_ORDER.flatMap((k) => STRENGTH[k].rows.map((r) => r.ex)))].map((ex) => ({ ex, h: exHistory(ex) })).filter((x) => x.h.length);
+    const exs = [...new Set([...STRENGTH_ORDER.flatMap((k) => STRENGTH[k].rows.map((r) => r.ex)), ...ALL.flatMap((s) => Object.keys(Store.getLog(s.id)?.sets || {}))])].map((ex) => ({ ex, h: exHistory(ex) })).filter((x) => x.h.length);
     if (!exs.length) return `<section class="card"><h2>Fuerza por ejercicio</h2><p class="muted">Cuando registres series, aquí verás la evolución de cada ejercicio. Toca uno para ver su gráfica.</p></section>`;
     return `<section class="card"><h2>Fuerza por ejercicio</h2><p class="muted">1RM estimado (Epley) de la última sesión y cambio desde la primera. Toca un ejercicio para ver su gráfica.</p>
       <div class="exprog">${exs.map(({ ex, h }) => { const a = h[0], b = h[h.length - 1], dv = b.best - a.best;
