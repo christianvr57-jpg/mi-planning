@@ -163,9 +163,25 @@
     "p": 0.9,
     "c": 22,
     "f": 0.1
+   },
+   {
+    "n": "Pan de molde tostado",
+    "q": "1 rebanada (≈30 g)",
+    "k": 80,
+    "p": 2.7,
+    "c": 14.5,
+    "f": 1.2
+   },
+   {
+    "n": "Mermelada de albaricoque Maribel (75 % fruta)",
+    "q": "≈25 g",
+    "k": 40,
+    "p": 0.1,
+    "c": 9.8,
+    "f": 0
    }
   ],
   "note": "Supuesto: leche semidesnatada sin azúcar y ½ aguacate, estimado por la foto.",
-  "at": "2026-11-28T12:07:41.373Z"
+  "at": "2026-11-28T12:38:19.313Z"
  }
 }
