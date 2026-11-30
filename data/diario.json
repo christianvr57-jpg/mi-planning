@@ -291,5 +291,146 @@
   ],
   "note": "Comida de restaurante: raciones de tapa estimadas; postres ≈70 g cada uno.",
   "at": "2026-11-28T15:58:51.456Z"
+ },
+ "2026-11-30": {
+  "items": [
+   {
+    "m": "Desayuno",
+    "n": "Pan tostado",
+    "q": "2 tostadas grandes (≈90 g)",
+    "k": 230,
+    "p": 8,
+    "c": 43,
+    "f": 2.5
+   },
+   {
+    "m": "Desayuno",
+    "n": "Queso crema Milbona Original",
+    "q": "≈35 g",
+    "k": 86,
+    "p": 1.8,
+    "c": 1.2,
+    "f": 8.2
+   },
+   {
+    "m": "Desayuno",
+    "n": "Aguacate",
+    "q": "≈½ (80 g)",
+    "k": 135,
+    "p": 1.6,
+    "c": 7,
+    "f": 12
+   },
+   {
+    "m": "Desayuno",
+    "n": "Jamón serrano en trocitos",
+    "q": "≈20 g",
+    "k": 50,
+    "p": 6,
+    "c": 0,
+    "f": 2.8
+   },
+   {
+    "m": "Después del gimnasio",
+    "n": "Copos de avena",
+    "q": "60 g",
+    "k": 225,
+    "p": 8,
+    "c": 36,
+    "f": 4.2
+   },
+   {
+    "m": "Después del gimnasio",
+    "n": "Leche semidesnatada",
+    "q": "250 ml",
+    "k": 115,
+    "p": 8,
+    "c": 12,
+    "f": 4
+   },
+   {
+    "m": "Después del gimnasio",
+    "n": "Plátano",
+    "q": "1 mediano",
+    "k": 105,
+    "p": 1.3,
+    "c": 27,
+    "f": 0.4
+   },
+   {
+    "m": "Comida",
+    "n": "Macarrones cocidos",
+    "q": "≈300 g",
+    "k": 470,
+    "p": 17,
+    "c": 93,
+    "f": 2.7
+   },
+   {
+    "m": "Comida",
+    "n": "Pollo",
+    "q": "≈100 g",
+    "k": 165,
+    "p": 31,
+    "c": 0,
+    "f": 3.6
+   },
+   {
+    "m": "Comida",
+    "n": "Zanahoria",
+    "q": "≈50 g",
+    "k": 20,
+    "p": 0.5,
+    "c": 4.5,
+    "f": 0.1
+   },
+   {
+    "m": "Comida",
+    "n": "Aceite de oliva (cocinado)",
+    "q": "≈1 cucharada (10 g)",
+    "k": 90,
+    "p": 0,
+    "c": 0,
+    "f": 10
+   },
+   {
+    "m": "Merienda",
+    "n": "Media baguette",
+    "q": "≈125 g",
+    "k": 330,
+    "p": 11,
+    "c": 64,
+    "f": 2.5
+   },
+   {
+    "m": "Merienda",
+    "n": "Queso de untar",
+    "q": "≈15 g",
+    "k": 37,
+    "p": 0.8,
+    "c": 0.5,
+    "f": 3.5
+   },
+   {
+    "m": "Merienda",
+    "n": "Tortilla francesa",
+    "q": "3 huevos",
+    "k": 280,
+    "p": 20,
+    "c": 1,
+    "f": 21.5
+   },
+   {
+    "m": "Merienda",
+    "n": "Jamón serrano",
+    "q": "3 lonchas (≈45 g)",
+    "k": 110,
+    "p": 14,
+    "c": 0,
+    "f": 6
+   }
+  ],
+  "note": "Supuesto: 300 g de macarrones ya cocidos (no en seco) y leche semidesnatada.",
+  "at": "2026-11-30T20:56:13.382Z"
  }
 }
