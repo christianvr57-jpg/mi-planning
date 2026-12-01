@@ -558,9 +558,33 @@
     "p": 0.8,
     "c": 10,
     "f": 0.4
+   },
+   {
+    "n": "Pan de barra",
+    "q": "90 g",
+    "k": 245,
+    "p": 8,
+    "c": 49,
+    "f": 1.5
+   },
+   {
+    "n": "Queso tierno en lonchas",
+    "q": "60 g",
+    "k": 200,
+    "p": 14,
+    "c": 0.5,
+    "f": 16
+   },
+   {
+    "n": "Pechuga de pavo cocida",
+    "q": "70 g",
+    "k": 70,
+    "p": 13,
+    "c": 1.5,
+    "f": 1.2
    }
   ],
   "note": "Supuesto: pasta cocida, salsa casera con algo de aceite (≈300 g); atún al natural.",
-  "at": "2026-12-01T17:21:28.027Z"
+  "at": "2026-12-01T18:52:31.386Z"
  }
 }
