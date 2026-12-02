@@ -825,14 +825,14 @@
    {
     "m": "Cena",
     "n": "Crema de cacahuete",
-    "q": "20 g",
-    "k": 120,
-    "p": 5,
-    "c": 2.6,
-    "f": 10
+    "q": "35 g",
+    "k": 210,
+    "p": 8.8,
+    "c": 4.6,
+    "f": 17.5
    }
   ],
   "note": "Supuesto: pollo pesado en crudo, puré sin mantequilla y ≈15 g de aceite para cocinar.",
-  "at": "2026-12-02T19:47:07.733Z"
+  "at": "2026-12-02T19:49:27.103Z"
  }
 }
