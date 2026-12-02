@@ -803,9 +803,36 @@
     "p": 80,
     "c": 0,
     "f": 5
+   },
+   {
+    "m": "Cena",
+    "n": "Pan",
+    "q": "50 g",
+    "k": 135,
+    "p": 4.5,
+    "c": 27,
+    "f": 0.8
+   },
+   {
+    "m": "Cena",
+    "n": "Miel",
+    "q": "18 g",
+    "k": 55,
+    "p": 0,
+    "c": 14.8,
+    "f": 0
+   },
+   {
+    "m": "Cena",
+    "n": "Crema de cacahuete",
+    "q": "20 g",
+    "k": 120,
+    "p": 5,
+    "c": 2.6,
+    "f": 10
    }
   ],
   "note": "Supuesto: pollo pesado en crudo, puré sin mantequilla y ≈15 g de aceite para cocinar.",
-  "at": "2026-12-02T19:15:14.745Z"
+  "at": "2026-12-02T19:47:07.733Z"
  }
 }
