@@ -830,9 +830,27 @@
     "p": 8.8,
     "c": 4.6,
     "f": 17.5
+   },
+   {
+    "m": "Cena",
+    "n": "Leche semidesnatada",
+    "q": "400 ml",
+    "k": 184,
+    "p": 13,
+    "c": 19,
+    "f": 6.4
+   },
+   {
+    "m": "Cena",
+    "n": "Cereales Crownfield Special Flakes Chocolate",
+    "q": "100 g",
+    "k": 390,
+    "p": 9,
+    "c": 74,
+    "f": 5.9
    }
   ],
   "note": "Supuesto: pollo pesado en crudo, puré sin mantequilla y ≈15 g de aceite para cocinar.",
-  "at": "2026-12-02T19:49:27.103Z"
+  "at": "2026-12-02T23:10:34.589Z"
  }
 }
