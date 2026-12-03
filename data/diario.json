@@ -858,11 +858,11 @@
    {
     "m": "Comida",
     "n": "Tortilla de patatas (de 4 patatas muy grandes y 8 huevos)",
-    "q": "½ tortilla (≈600 g patata cruda, 4 huevos)",
-    "k": 1110,
-    "p": 37,
-    "c": 102,
-    "f": 60
+    "q": "≈65 % de la tortilla",
+    "k": 1440,
+    "p": 48,
+    "c": 133,
+    "f": 78
    },
    {
     "m": "Desayuno",
@@ -892,7 +892,7 @@
     "f": 24
    }
   ],
-  "note": "Supuesto: patatas fritas en aceite (≈40 g de aceite absorbido en la mitad), sin cebolla.",
-  "at": "2026-12-03T13:48:36.594Z"
+  "note": "Supuesto: patatas fritas en aceite (≈50 g de aceite absorbido en la parte comida), sin cebolla.",
+  "at": "2026-12-03T14:10:43.936Z"
  }
 }
