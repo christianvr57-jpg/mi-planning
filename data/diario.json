@@ -852,5 +852,20 @@
   ],
   "note": "Supuesto: pollo pesado en crudo, puré sin mantequilla y ≈15 g de aceite para cocinar.",
   "at": "2026-12-02T23:10:34.589Z"
+ },
+ "2026-12-03": {
+  "items": [
+   {
+    "m": "Comida",
+    "n": "Tortilla de patatas (de 4 patatas muy grandes y 8 huevos)",
+    "q": "½ tortilla (≈600 g patata cruda, 4 huevos)",
+    "k": 1110,
+    "p": 37,
+    "c": 102,
+    "f": 60
+   }
+  ],
+  "note": "Supuesto: patatas fritas en aceite (≈40 g de aceite absorbido en la mitad), sin cebolla.",
+  "at": "2026-12-03T13:47:30.794Z"
  }
 }
