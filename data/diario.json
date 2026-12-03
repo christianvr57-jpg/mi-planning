@@ -890,9 +890,27 @@
     "p": 3.2,
     "c": 14,
     "f": 24
+   },
+   {
+    "m": "Comida",
+    "n": "Pan",
+    "q": "≈100 g",
+    "k": 270,
+    "p": 9,
+    "c": 54,
+    "f": 1.6
+   },
+   {
+    "m": "Comida",
+    "n": "Tomate",
+    "q": "½ (≈60 g)",
+    "k": 11,
+    "p": 0.5,
+    "c": 2,
+    "f": 0.1
    }
   ],
   "note": "Supuesto: patatas fritas en aceite (≈50 g de aceite absorbido en la parte comida), sin cebolla.",
-  "at": "2026-12-03T14:10:43.936Z"
+  "at": "2026-12-03T14:11:13.352Z"
  }
 }
