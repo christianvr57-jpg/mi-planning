@@ -863,9 +863,36 @@
     "p": 37,
     "c": 102,
     "f": 60
+   },
+   {
+    "m": "Desayuno",
+    "n": "Pan tostado",
+    "q": "2 tostadas grandes (≈90 g)",
+    "k": 230,
+    "p": 8,
+    "c": 43,
+    "f": 2.5
+   },
+   {
+    "m": "Desayuno",
+    "n": "Queso de untar",
+    "q": "≈30 g",
+    "k": 74,
+    "p": 1.5,
+    "c": 1,
+    "f": 7
+   },
+   {
+    "m": "Desayuno",
+    "n": "Aguacate",
+    "q": "1 (½ por tostada, ≈160 g)",
+    "k": 270,
+    "p": 3.2,
+    "c": 14,
+    "f": 24
    }
   ],
   "note": "Supuesto: patatas fritas en aceite (≈40 g de aceite absorbido en la mitad), sin cebolla.",
-  "at": "2026-12-03T13:47:30.794Z"
+  "at": "2026-12-03T13:48:36.594Z"
  }
 }
