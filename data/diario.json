@@ -916,9 +916,27 @@
     "p": 23,
     "c": 1,
     "f": 0.5
+   },
+   {
+    "m": "Cena",
+    "n": "Cuarto de Libra doble con queso (McDonald's)",
+    "q": "1",
+    "k": 740,
+    "p": 47,
+    "c": 40,
+    "f": 43
+   },
+   {
+    "m": "Cena",
+    "n": "Cheeseburger (McDonald's)",
+    "q": "2",
+    "k": 600,
+    "p": 30,
+    "c": 64,
+    "f": 24
    }
   ],
   "note": "Supuesto: patatas fritas en aceite (≈50 g de aceite absorbido en la parte comida), sin cebolla.",
-  "at": "2026-12-03T14:18:16.183Z"
+  "at": "2026-12-03T21:28:03.477Z"
  }
 }
