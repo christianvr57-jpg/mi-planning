@@ -1082,12 +1082,12 @@
    },
    {
     "m": "Bar",
-    "n": "Pincho de panceta",
-    "q": "1",
-    "k": 300,
-    "p": 10,
-    "c": 21,
-    "f": 20
+    "n": "Pincho de panceta sobre pan",
+    "q": "1 pequeño (≈25 g panceta + 15 g pan)",
+    "k": 170,
+    "p": 5.3,
+    "c": 7.5,
+    "f": 12.8
    },
    {
     "m": "Bar",
@@ -1100,6 +1100,6 @@
    }
   ],
   "note": "La cerveza suma kcal del alcohol, que no van en los macros.",
-  "at": "2026-12-04T22:06:30.882Z"
+  "at": "2026-12-04T22:07:32.128Z"
  }
 }
