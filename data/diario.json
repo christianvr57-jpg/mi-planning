@@ -938,5 +938,55 @@
   ],
   "note": "Supuesto: patatas fritas en aceite (≈50 g de aceite absorbido en la parte comida), sin cebolla.",
   "at": "2026-12-03T21:28:03.477Z"
+ },
+ "2026-12-04": {
+  "items": [
+   {
+    "m": "Desayuno",
+    "n": "Pan tostado",
+    "q": "3 tostadas grandes (≈135 g)",
+    "k": 345,
+    "p": 12,
+    "c": 64.5,
+    "f": 3.7
+   },
+   {
+    "m": "Desayuno",
+    "n": "Queso de untar",
+    "q": "≈45 g",
+    "k": 111,
+    "p": 2.3,
+    "c": 1.5,
+    "f": 10.5
+   },
+   {
+    "m": "Desayuno",
+    "n": "Aguacate",
+    "q": "≈½ (80 g)",
+    "k": 135,
+    "p": 1.6,
+    "c": 7,
+    "f": 12
+   },
+   {
+    "m": "Desayuno",
+    "n": "Pechuga de pavo cocida",
+    "q": "5 lonchas finas (≈50 g)",
+    "k": 50,
+    "p": 9.3,
+    "c": 1,
+    "f": 0.9
+   },
+   {
+    "m": "Desayuno",
+    "n": "Café con leche semidesnatada",
+    "q": "≈200 ml leche",
+    "k": 95,
+    "p": 6.5,
+    "c": 9.5,
+    "f": 3.2
+   }
+  ],
+  "at": "2026-12-04T10:31:48.543Z"
  }
 }
