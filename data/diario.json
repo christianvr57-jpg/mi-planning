@@ -1073,12 +1073,12 @@
    },
    {
     "m": "Bar",
-    "n": "Pincho de tortilla",
-    "q": "1 (≈120 g)",
-    "k": 230,
-    "p": 7,
-    "c": 17,
-    "f": 15
+    "n": "Pincho de tortilla sobre pan",
+    "q": "1 pequeño (≈60 g tortilla + 15 g pan)",
+    "k": 155,
+    "p": 4.8,
+    "c": 16,
+    "f": 7.8
    },
    {
     "m": "Bar",
@@ -1100,6 +1100,6 @@
    }
   ],
   "note": "La cerveza suma kcal del alcohol, que no van en los macros.",
-  "at": "2026-12-04T22:05:26.317Z"
+  "at": "2026-12-04T22:06:30.882Z"
  }
 }
