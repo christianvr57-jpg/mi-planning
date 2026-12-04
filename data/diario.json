@@ -1025,8 +1025,81 @@
     "p": 1.3,
     "c": 27,
     "f": 0.4
+   },
+   {
+    "m": "Comida",
+    "n": "Lasaña de carne",
+    "q": "≈200 g",
+    "k": 300,
+    "p": 16,
+    "c": 26,
+    "f": 14
+   },
+   {
+    "m": "Comida",
+    "n": "Carne asada",
+    "q": "≈120 g",
+    "k": 250,
+    "p": 32,
+    "c": 0,
+    "f": 13.5
+   },
+   {
+    "m": "Comida",
+    "n": "Patatas asadas",
+    "q": "≈100 g",
+    "k": 130,
+    "p": 2.5,
+    "c": 22,
+    "f": 4
+   },
+   {
+    "m": "Comida",
+    "n": "Aquarius limón",
+    "q": "1 lata (330 ml)",
+    "k": 85,
+    "p": 0,
+    "c": 21,
+    "f": 0
+   },
+   {
+    "m": "Comida",
+    "n": "Chocobons",
+    "q": "5 (≈30 g)",
+    "k": 170,
+    "p": 2.7,
+    "c": 15,
+    "f": 11
+   },
+   {
+    "m": "Bar",
+    "n": "Pincho de tortilla",
+    "q": "1 (≈120 g)",
+    "k": 230,
+    "p": 7,
+    "c": 17,
+    "f": 15
+   },
+   {
+    "m": "Bar",
+    "n": "Pincho de panceta",
+    "q": "1",
+    "k": 300,
+    "p": 10,
+    "c": 21,
+    "f": 20
+   },
+   {
+    "m": "Bar",
+    "n": "Estrella Galicia 1906",
+    "q": "1 botellín (330 ml)",
+    "k": 195,
+    "p": 1.5,
+    "c": 13,
+    "f": 0
    }
   ],
-  "at": "2026-12-04T11:03:08.914Z"
+  "note": "La cerveza suma kcal del alcohol, que no van en los macros.",
+  "at": "2026-12-04T22:05:26.317Z"
  }
 }
