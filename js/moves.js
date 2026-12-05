@@ -177,6 +177,7 @@ const EX_ALTS = {
   "Curl femoral": ["Curl femoral sentado", "Peso muerto rumano con mancuernas"],
   "Gemelo sentado": ["Gemelo de pie", "Gemelo en prensa"],
   "Elevación de piernas colgado": ["Elevación de rodillas en paralelas", "Rueda abdominal", "Crunch en polea"],
+  "Dominadas supinas": ["Jalón agarre estrecho", "Dominadas asistidas", "Dominadas (lastre si haces más de 8)", "Jalón al pecho"],
 };
 
 // Qué rutina de movilidad toca según la sesión

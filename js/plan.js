@@ -370,27 +370,27 @@ STRENGTH.PI = {
   ],
 };
 STRENGTH.TBR = {
-  name: "Torso B + brazos — hipertrofia", label: "Torso B + brazos", day: "Viernes (tarde)", legs: false,
+  name: "Torso B + brazos — multiarticulares", label: "Torso B + brazos", day: "Viernes (tarde)", legs: false,
   cols: COLS, weekCol: WEEK_COL,
+  note: "Los brazos se trabajan con básicos: las dominadas supinas cargan el bíceps y los fondos el tríceps. Solo las laterales aíslan, porque ningún básico trabaja bien el hombro lateral.",
   rows: [
     { ex: "Press inclinado con barra", values: ["4×10 RIR3", "4×8–10 RIR2", "3×8", "4×8–10 RIR1", "4×8–10 RIR1", "3×8 RIR2", "2×8 RIR3"] },
-    { ex: "Jalón al pecho", values: ["4×10–12", "4×10–12 RIR2", "3×10", "4×10–12 RIR1", "4×10–12 RIR1", "3×10", "2×10"] },
-    { ex: "Remo en polea baja", values: ["3×10–12", "3×10–12 RIR2", "2×10", "3×10–12 RIR1", "3×10–12 RIR1", "3×10", "2×10"] },
+    { ex: "Dominadas supinas", values: ["4×máx−2", "4×6–10 RIR2", "3×6", "4×6–10 RIR1–2", "4×6–10 RIR1", "3×6 RIR2", "2×6"] },
+    { ex: "Remo en polea baja", values: ["3×10–12", "3×10–12 RIR2", "2×10", "4×10–12 RIR1", "3×10–12 RIR1", "3×10", "2×10"] },
+    { ex: "Fondos en paralelas (lastre si puedes)", values: ["3×8–10", "3×8–10 RIR2", "2×8", "4×8–12 RIR1", "3×8–12 RIR1", "2×8", "2×8"] },
     { ex: "Elevaciones laterales", values: ["3×12–15", "4×12–20", "2×15", "4×12–20", "4×12–20", "3×15", "2×15"] },
-    { ex: "Curl con barra Z", values: ["3×10", "3×8–12 RIR2", "2×10", "3×8–12 RIR1", "3×8–12 RIR1", "2×10", "2×10"] },
-    { ex: "Extensión de tríceps en polea", values: ["3×12–15", "3×12–15", "2×12", "3×12–15 RIR1", "3×12–15 RIR1", "2×12", "2×12"] },
-    { ex: "Curl martillo", values: ["2×12", "3×12", "2×12", "3×12", "3×12", "2×12", "—"] },
   ],
 };
 const STRENGTH_ORDER = ["TA", "PI", "TBR"];
 
 const STRENGTH_RULES = [
   "RIR = repeticiones en reserva. RIR 2 es acabar sabiendo que podías hacer 2 más. RIR 0–1 solo en aislamientos.",
+  "Prioridad a los multiarticulares (varios músculos a la vez): más músculo por minuto. Aislamiento solo donde los básicos se quedan cortos: hombro lateral y posterior, femoral (flexión de rodilla) y gemelo.",
   "Doble progresión: cuando hagas todas las series en el máximo del rango de reps con el RIR objetivo, sube 2,5 kg en torso y brazos, y 5 kg en pierna.",
   "Pierna: una sola sesión a la semana (miércoles) y nunca al fallo en sentadilla y rumano. Si el viernes vas cargado al umbral, la próxima vez quita una serie antes que apurar.",
   "Calienta 5' en ergo y haz 2–3 series de aproximación del primer ejercicio.",
   "Dobles (lunes y viernes): carrera por la mañana y fuerza por la tarde, con al menos 6 h entre medias y una comida.",
-  "Volumen orientativo por semana: 12–16 series de pecho y espalda, 10–14 de hombro, 6–10 de cuádriceps y femoral (la carrera hace el resto) y 8–10 de bíceps y tríceps.",
+  "Volumen orientativo por semana: 12–16 series de pecho y espalda, 10–14 de hombro, 6–10 de cuádriceps y femoral (la carrera hace el resto). Bíceps y tríceps reciben trabajo de dominadas, remos, presses y fondos.",
 ];
 
 const ZONES = [

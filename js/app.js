@@ -290,7 +290,7 @@
     "Curl con barra Z": ["Curl barra Z", "Curl Z"], "Press francés": ["Press frances", "Frances"],
     "Curl inclinado con mancuernas": ["Curl inclinado", "Curl incl"], "Extensión de tríceps en polea": ["Triceps polea", "Tri polea"],
     "Elevaciones laterales en polea": ["Lat polea", "Lat pol"], "Pájaros (deltoides posterior)": ["Pajaros", "Pajaros"],
-    "Curl martillo": ["Curl martillo", "Martillo"], "Peso muerto convencional": ["Peso muerto", "PM"],
+    "Curl martillo": ["Curl martillo", "Martillo"], "Dominadas supinas": ["Domin supinas", "Supinas"], "Peso muerto convencional": ["Peso muerto", "PM"],
     "Zancada búlgara (mancuernas)": ["Bulgara", "Bulgara"], "Hip thrust": ["Hip thrust", "Hip thr"],
     "Curl femoral": ["Curl femoral", "Femoral"], "Gemelo sentado": ["Gemelo sent", "Gem sent"], "Elevación de piernas colgado": ["Elev piernas", "Elev pier"],
   };
