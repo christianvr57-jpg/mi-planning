@@ -1101,5 +1101,62 @@
   ],
   "note": "La cerveza suma kcal del alcohol, que no van en los macros.",
   "at": "2026-12-04T22:07:32.128Z"
+ },
+ "2026-12-05": {
+  "items": [
+   {
+    "m": "Desayuno",
+    "n": "Pan tostado",
+    "q": "2 tostadas grandes (≈90 g)",
+    "k": 230,
+    "p": 8,
+    "c": 43,
+    "f": 2.5
+   },
+   {
+    "m": "Desayuno",
+    "n": "Queso de untar",
+    "q": "≈30 g",
+    "k": 74,
+    "p": 1.5,
+    "c": 1,
+    "f": 7
+   },
+   {
+    "m": "Desayuno",
+    "n": "Aguacate",
+    "q": "1 (½ por tostada, ≈160 g)",
+    "k": 270,
+    "p": 3.2,
+    "c": 14,
+    "f": 24
+   },
+   {
+    "n": "Pizza gigante 5 formaggi Papa Tony's (Lidl)",
+    "q": "85 % (≈510 g)",
+    "k": 1275,
+    "p": 54,
+    "c": 140,
+    "f": 52
+   },
+   {
+    "n": "Sopa de pollo",
+    "q": "≈200 g",
+    "k": 70,
+    "p": 5,
+    "c": 7,
+    "f": 2.5
+   },
+   {
+    "n": "Tarta de queso",
+    "q": "≈60 g",
+    "k": 195,
+    "p": 4,
+    "c": 15,
+    "f": 13.5
+   }
+  ],
+  "note": "Supuesto: pizza entera de ≈600 g a ≈250 kcal/100 g.",
+  "at": "2026-12-05T21:14:57.425Z"
  }
 }
