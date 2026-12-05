@@ -67,11 +67,14 @@
   }
   const target = () => Store.settings.activeTarget || "A";
 
+  // Bloques de fuerza por nombre, el más largo primero («Torso B + brazos» antes que «Torso B», «Pierna A» antes que «Pierna»)
+  const STRENGTH_BY_LABEL = Object.fromEntries(Object.keys(STRENGTH).map((k) => [STRENGTH[k].label, k]));
+  const STRENGTH_RE = new RegExp(`(?<![\\wáéíóú])(${Object.keys(STRENGTH_BY_LABEL).sort((a, b) => b.length - a.length).map((l) => l.replace(/[+]/g, "\\+")).join("|")})(?![\\wáéíóú])`, "g");
   function richText(t) {
     let h = esc(t);
     h = h.replace(/\b(Z[1-5](?:–Z[1-5])?)\b/g, (m) => `<span class="zchip z-${m.slice(0, 2).toLowerCase()}">${m}</span>`);
     h = h.replace(/\bRO\b/g, `<span class="zchip z-ro">RO</span>`);
-    STRENGTH_ORDER.forEach((k) => { const l = STRENGTH[k].label; h = h.replace(new RegExp(`\\b${l}\\b`, "g"), `<a class="fchip" href="#/fuerza/${k}">${l}</a>`); });
+    h = h.replace(STRENGTH_RE, (l) => `<a class="fchip" href="#/fuerza/${STRENGTH_BY_LABEL[l]}">${l}</a>`);
     h = h.replace(/^(C|VC)(\s|$|\s\()/, `<abbr title="${t.startsWith("VC") ? "Vuelta a la calma" : "Calentamiento"}">$1</abbr>$2`);
     return h;
   }
@@ -179,6 +182,8 @@
   // entre tests y los mejores 5 y 10 km que Strava detecta en cualquier carrera
   function runMarks() {
     const out = [];
+    const b = ATHLETE.baseline5k;
+    if (b) { const sec = toSec(b.time); out.push({ s: ALL.find((x) => x.date === b.date), date: b.date, dist: 5, sec, eq: sec * Math.pow(2, 1.06), src: "el test de 5 km", test: true }); }
     ALL.forEach((s) => {
       const l = Store.getLog(s.id); if (!l) return;
       const add = (v, dist, src, test) => { const sec = toSec(v); if (!sec || sec < dist * 150 || sec > dist * 480) return;
@@ -1237,11 +1242,11 @@
         <div><span>Objetivo ${tg}</span><b>${ATHLETE.targets[tg].total}</b></div>
         <div><span>Diferencia</span><b class="${gap <= 0 ? "pos" : "neg"}">${gap <= 0 ? "−" : "+"}${fmtSec(Math.abs(gap))}</b></div>
       </div>
-      <p class="muted tiny">Predicción con la fórmula de Riegel a partir de ${last ? `${last.src} (${fmtSec(last.sec)}, ${fmtDate(last.date)})` : "tu 5 km de partida (20:00)"}: la mejor marca equivalente de las últimas 6 semanas. Ritmo objetivo: ${ATHLETE.targets[tg].pace}.</p>
+      <p class="muted tiny">Predicción con la fórmula de Riegel a partir de ${last ? `${last.src} (${fmtSec(last.sec)}, ${fmtDate(last.date)})` : "un 5 km de 20:00"}: la mejor marca equivalente de las últimas 6 semanas. Ritmo objetivo: ${ATHLETE.targets[tg].pace}.</p>
       ${wk.length ? `<h3 class="mt">Tu 10K estimado, semana a semana</h3>${trendChart(wk.map((m) => ({ date: m.date, v: Math.round(m.eq), tip: `S${m.s.week} · ${fmtSec(m.eq)} (${m.src}: ${fmtSec(m.sec)})` })),
         { fmtY: (v) => fmtSec(v), invert: true, refs: ["A", "B"].map((k) => ({ v: toSec(ATHLETE.targets[k].total), label: `${k} ${ATHLETE.targets[k].total}` })), label: "10K estimado por semana" })}` : ""}
       <div class="scroll-x"><table class="tbl"><thead><tr><th>Test</th><th>Tiempo</th><th>Ritmo</th><th>10K equiv.</th></tr></thead><tbody>
-        <tr><td class="muted">Punto de partida</td><td>20:00</td><td>4:00/km</td><td>${fmtSec(toSec("20:00") * Math.pow(2, 1.06))}</td></tr>
+        <tr><td class="muted">Punto de partida<small class="src">test de 5 km · ${fmtDate(ATHLETE.baseline5k.date)}</small></td><td>${ATHLETE.baseline5k.time}</td><td>${fmtSec(toSec(ATHLETE.baseline5k.time) / 5)}/km</td><td>${fmtSec(toSec(ATHLETE.baseline5k.time) * Math.pow(2, 1.06))}</td></tr>
         ${tests.map((t) => { const sec = t.v ? toSec(t.v) : null;
           return `<tr><td>${t.label}<small class="src">${fmtDate(t.s.date)}</small></td><td>${sec ? `<a href="#/sesion/${t.s.id}"><b>${esc(t.v)}</b></a>` : "—"}</td><td>${sec ? fmtSec(sec / t.dist) + "/km" : ""}</td><td>${sec ? fmtSec(sec * Math.pow(10 / t.dist, 1.06)) : ""}</td></tr>`; }).join("")}
       </tbody></table></div>
@@ -1260,19 +1265,19 @@
     return out;
   }
   const PHASE_INFO = {
-    base: "Vuelta a correr: rodajes continuos en Z2 controlando ritmo y pulso, y un fartlek suave en la S3. Fuerza a RIR 3.",
-    descarga: "−40 % de volumen en fuerza y carrera. Se aprovecha la frescura para el test de 5 km (S4 y S8).",
-    desarrollo: "Pico de volumen de hipertrofia. Llegan las series (800 m a 1,2 km), el umbral y tiradas de hasta 14 km.",
-    especifica: "Bloques largos cerca del ritmo de 10K. La pierna baja un poco de volumen; el torso sigue a tope. Test de 10 km.",
+    base: "Vuelta a correr en Z2. Desde la S3, 5 días de carrera y 3 de fuerza, con un fartlek y un tempo suave. Fuerza a RIR 3.",
+    descarga: "−30 % de volumen en fuerza y carrera. En la S8, retest de 5 km con la fatiga baja.",
+    desarrollo: "Llegan las series (800 m a 1,2 km) a ritmo de tu 5 km, el umbral y tiradas de hasta 15 km.",
+    especifica: "Bloques largos cerca del ritmo de 10K. La pierna baja un poco de volumen; el torso sigue fuerte. Test de 10 km.",
     afinado: "Últimas sesiones duras a ritmo de carrera. La pierna pasa a mantenimiento.",
     carrera: "Frescura: poco volumen, toques de ritmo, carga de hidratos jueves y viernes.",
   };
   const WEEK_TEMPLATE = [
-    ["Lunes", "Series en pista", "Torso A"],
-    ["Martes", "Pierna A + funcional", ""],
-    ["Miércoles", "Opcional: 30' Z2 (desde S5)", "Torso B"],
-    ["Jueves", "Umbral o tempo", "Brazos y hombro"],
-    ["Viernes", "Pierna B + funcional", ""],
+    ["Lunes", "Rodaje Z2", "Torso A"],
+    ["Martes", "Series", ""],
+    ["Miércoles", "Pierna + funcional", ""],
+    ["Jueves", "Rodaje Z2 + progresivos", ""],
+    ["Viernes", "Umbral o tempo", "Torso B + brazos"],
     ["Sábado", "Descanso", ""],
     ["Domingo", "Tirada larga", ""],
   ];
@@ -1300,7 +1305,7 @@
         <div class="scroll-x"><table class="tbl week-tpl"><thead><tr><th>Día</th><th>Mañana</th><th>Tarde</th></tr></thead><tbody>
         ${WEEK_TEMPLATE.map(([d, m, t]) => `<tr><td><b>${d}</b></td><td>${richText(m)}</td><td>${t ? richText(t) : "<span class='muted'>—</span>"}</td></tr>`).join("")}
         </tbody></table></div>
-        <p class="muted tiny">S1–S3: el lunes y el jueves son rodajes en Z2; las series empiezan en la S5. Nunca va pierna el día antes de series o de un test. El sábado de descanso deja las piernas frescas para la tirada.</p>
+        <p class="muted tiny">Desde la S3. Los días duros van juntos (series el martes y pierna el miércoles) para que el jueves sea suave de verdad; la pierna queda 2 días antes del umbral y 4 antes de las series. El sábado de descanso deja las piernas frescas para la tirada.</p>
       </section>
 
       <section class="card"><h2>Fases</h2>
@@ -1312,18 +1317,18 @@
         <div class="timeline-v">${tests.map((s) => `<div><b>${fmtDate(s.date, true)}</b><span><a class="link" href="#/sesion/${s.id}">${esc(s.title)}</a>${s.metrics === "test5k" ? " · con él ajustamos ritmos" : s.metrics === "test10k" ? " · decide el objetivo A o B" : " · la carrera"}</span></div>`).join("")}</div>
       </section>
 
-      <section class="card"><h2>Zonas y ritmos</h2><p class="muted">Orientativas (5 km en 20:00). Se recalculan con el test de 5 km (S4 y S8) y el de 10 km (S10). Hasta la S4, todo en Z2: apunta ritmo y FC para ver cómo mejora la forma.</p>
+      <section class="card"><h2>Zonas y ritmos</h2><p class="muted">Calculadas con tu test de 5 km del 4 dic (20:27). Se recalculan con el retest de 5 km (S8) y el test de 10 km (S10).</p>
         <div class="zones">${ZONES.map((z) => `<div class="zone"><span class="zchip z-${z.z.toLowerCase()}">${z.z}</span><div><b>${z.name}</b><small>${z.use}</small></div>
           <div class="zone-v"><b>${z.z === "RO" ? ATHLETE.targets[tg].pace : z.pace}</b><small>${z.hr !== "—" ? z.hr + " FC umbral" : ""}</small></div></div>`).join("")}</div>
         ${hrZones()}
         <p class="muted tiny mt">Las series se miden por metros. En pista, vuelta automática por distancia en el reloj (o pulsa vuelta al llegar a los metros de la serie).</p></section>
 
-      <section class="card"><h2>Hipertrofia</h2><p class="muted">Torso/Pierna + brazos: cada grupo muscular, 2 veces por semana. Detalle y progresión en <a class="link" href="#/fuerza">Fuerza</a>.</p>
+      <section class="card"><h2>Hipertrofia</h2><p class="muted">3 días: torso 2 veces por semana y pierna 1 (la carrera hace el resto del trabajo de pierna). Detalle y progresión en <a class="link" href="#/fuerza">Fuerza</a>.</p>
         <ul class="bul">${STRENGTH_RULES.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
         <div class="split">${STRENGTH_ORDER.map((k) => `<a href="#/fuerza/${k}" class="split-item"><span class="fbadge">${k}</span><b>${STRENGTH[k].label}</b><small>${STRENGTH[k].day}</small></a>`).join("")}</div>
       </section>
 
-      <section class="card"><h2>Funcional</h2><p class="muted">Finishers de 8–12' al final de Pierna A y Pierna B: acondicionamiento y cuerpo entero sin restar a la hipertrofia ni castigar la pierna antes de correr.</p>
+      <section class="card"><h2>Funcional</h2><p class="muted">Finisher de 8–12' al final de la Pierna del miércoles: acondicionamiento y cuerpo entero sin restar a la hipertrofia ni castigar la pierna antes de correr.</p>
         ${FX_BY_PHASE.map(([ph, list]) => `<h3 class="mt">${ph}</h3><ul class="bul">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
         <p class="muted tiny mt">Cargas que te dejen moverte sin pararte. En descargas y antes de tests, solo core. Si al día siguiente hay series y vas cargado, sáltatelo.</p></section>
 
@@ -1778,7 +1783,7 @@
         ${boost() ? `<button class="btn ghost" id="resetBoost">Quitar ajuste de calorías</button>` : ""}
       </section>
       <section class="card"><h2>Reglas</h2><ul class="bul">${DIET_RULES.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></section>
-      <section class="card"><h2>Horario tipo</h2><p class="muted">Días dobles (lunes y jueves): carrera a media mañana y fuerza por la tarde. Días de solo fuerza: entrena a media mañana o por la tarde, igual.</p>
+      <section class="card"><h2>Horario tipo</h2><p class="muted">Días dobles (lunes y viernes): carrera a media mañana y fuerza por la tarde. Miércoles (solo pierna) y días de solo carrera: a media mañana o por la tarde, igual.</p>
         <div class="timeline-v">
           <div><b>08:00</b><span>Desayuno: hidratos y algo de proteína, poca grasa y fibra.</span></div>
           <div><b>10:00–11:00</b><span>Carrera (o fuerza). En series y tiradas de más de 75', 30–60 g de hidratos (zumo, dátiles o isotónica).</span></div>

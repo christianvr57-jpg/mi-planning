@@ -39,7 +39,7 @@ function dietTypeFor(s) {
   if (s.kind === "test") return s.strength?.length ? "doble" : "tirada";
   if (s.kind === "hybrid") return s.intensity === "dura" || s.intensity === "muy" ? "doble" : s.intensity === "media" ? "pierna" : "torso";
   if (s.kind === "strength") return legs && (s.intensity === "dura" || s.intensity === "muy") ? "pierna" : "torso";
-  if (s.kind === "run") return s.dow === 7 && s.intensity !== "suave" ? "tirada" : "suave";
+  if (s.kind === "run") return (s.dow === 7 && s.intensity !== "suave") || s.intensity === "dura" || s.intensity === "muy" ? "tirada" : "suave";
   return "suave";
 }
 
