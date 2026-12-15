@@ -1174,5 +1174,46 @@
   ],
   "note": "Supuesto: pizza entera de ≈600 g a ≈250 kcal/100 g.",
   "at": "2026-12-05T21:15:48.121Z"
+ },
+ "2026-12-15": {
+  "items": [
+   {
+    "m": "Desayuno",
+    "n": "Pan brioche tostado",
+    "q": "3 rebanadas (≈90 g)",
+    "k": 305,
+    "p": 8,
+    "c": 45,
+    "f": 10
+   },
+   {
+    "m": "Desayuno",
+    "n": "Tortilla francesa",
+    "q": "2 de 1 huevo",
+    "k": 200,
+    "p": 13,
+    "c": 0.7,
+    "f": 16
+   },
+   {
+    "m": "Desayuno",
+    "n": "Queso de untar Milbona",
+    "q": "≈45 g (3 tostadas)",
+    "k": 111,
+    "p": 2.3,
+    "c": 1.5,
+    "f": 10.5
+   },
+   {
+    "m": "Desayuno",
+    "n": "Aguacate",
+    "q": "½ grande (≈100 g)",
+    "k": 165,
+    "p": 2,
+    "c": 8.5,
+    "f": 15
+   }
+  ],
+  "at": "2026-12-15T10:46:55.616Z"
  }
 }
