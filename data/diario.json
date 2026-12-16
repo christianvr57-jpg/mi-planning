@@ -1311,5 +1311,97 @@
    }
   ],
   "at": "2026-12-15T16:24:43.441Z"
+ },
+ "2026-12-16": {
+  "items": [
+   {
+    "n": "Café con leche semidesnatada",
+    "q": "≈200 ml leche",
+    "k": 95,
+    "p": 6.5,
+    "c": 9.5,
+    "f": 3.2
+   },
+   {
+    "n": "Chocolate a la taza",
+    "q": "2 vasos pequeños (≈240 ml)",
+    "k": 290,
+    "p": 8,
+    "c": 45,
+    "f": 8.5
+   },
+   {
+    "n": "Churros",
+    "q": "6 (≈120 g)",
+    "k": 455,
+    "p": 5.5,
+    "c": 50,
+    "f": 26
+   },
+   {
+    "n": "Plátano",
+    "q": "1 mediano",
+    "k": 105,
+    "p": 1.3,
+    "c": 27,
+    "f": 0.4
+   },
+   {
+    "m": "Comida",
+    "n": "Arroz caldoso con chipirones y calamares",
+    "q": "≈300 g",
+    "k": 330,
+    "p": 15,
+    "c": 48,
+    "f": 8.5
+   },
+   {
+    "m": "Cena",
+    "n": "Pasta cocida",
+    "q": "≈300 g",
+    "k": 470,
+    "p": 16.5,
+    "c": 93,
+    "f": 2.7
+   },
+   {
+    "m": "Cena",
+    "n": "Bacon",
+    "q": "150 g",
+    "k": 450,
+    "p": 21,
+    "c": 1,
+    "f": 40
+   },
+   {
+    "m": "Cena",
+    "n": "Yemas de huevo (carbonara)",
+    "q": "4",
+    "k": 220,
+    "p": 11,
+    "c": 2.4,
+    "f": 18
+   },
+   {
+    "m": "Cena",
+    "n": "Huevos (carbonara)",
+    "q": "2",
+    "k": 155,
+    "p": 13.5,
+    "c": 1,
+    "f": 10.5
+   },
+   {
+    "m": "Cena",
+    "n": "Grana Padano rallado",
+    "q": "≈60 g",
+    "k": 238,
+    "p": 20,
+    "c": 0,
+    "f": 17.5
+   }
+  ],
+  "note": "Supuesto: 300 g de pasta ya cocida; churros de ≈20 g.",
+  "at": "2026-12-16T22:16:13.279Z"
  }
 }
