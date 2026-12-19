@@ -1403,5 +1403,19 @@
   ],
   "note": "Supuesto: 300 g de pasta ya cocida; churros de ≈20 g.",
   "at": "2026-12-16T22:16:13.279Z"
+ },
+ "2026-12-19": {
+  "items": [
+   {
+    "n": "Churrasco de cerdo",
+    "q": "½ bandeja (≈500 g con hueso, ≈400 g de carne)",
+    "k": 900,
+    "p": 68,
+    "c": 0,
+    "f": 70
+   }
+  ],
+  "note": "Supuesto: churrasco de cerdo con hueso; 500 g peso de bandeja en crudo.",
+  "at": "2026-12-19T16:36:18.719Z"
  }
 }
