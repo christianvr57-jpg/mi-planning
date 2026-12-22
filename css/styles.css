@@ -814,6 +814,8 @@ output { background: var(--accent); font-weight: 700; }
 .f-hl { stroke: #ff5a36; }
 .f-dot { fill: #ff5a36; opacity: .35; }
 .f-head { fill: var(--text); }
+.f-box { fill: color-mix(in srgb, var(--text) 14%, transparent); }
+.exthumb.figt { background: var(--surface-2); }
 .media.big { margin: 2px 0 12px; }
 .media.thumb { width: 72px; flex: 0 0 72px; border-radius: 10px; }
 .mlist { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 14px; }
@@ -857,6 +859,8 @@ output { background: var(--accent); font-weight: 700; }
   .wrap[data-view="movilidad"] .media.thumb { width: 64px; flex-basis: 64px; }
 }
 .media.thumb .fig { transform: scale(1.35); }
+.media.thumb .fig.low { transform: scale(1.15); transform-origin: 50% 100%; }
+.exthumb.figt::after { display: none; }
 .sheet.player { animation: none; }
 
 /* Diario de comidas (calculado por Claude) */

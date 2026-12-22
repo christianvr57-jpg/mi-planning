@@ -43,10 +43,26 @@ const MOVES = {
     cues: ["De rodillas, siéntate atrás y estira los brazos.", "Respira lento y relaja."] },
   ankle_circles: { name: "Círculos de tobillo", img: "Ankle_Circles", muscles: ["tobillo"],
     cues: ["Apoya la punta y gira el tobillo despacio.", "En los dos sentidos."] },
+  // Postura (work: se fortalece, no se estira)
+  deadbug: { name: "Dead bug", fig: "deadbug", work: true, muscles: ["abdomen profundo"],
+    cues: ["Suelta el aire, baja las costillas y pega la lumbar al suelo.", "Aleja brazo y pierna contrarios. Solo hasta donde la lumbar no se despegue."] },
+  bridge_ppt: { name: "Puente con pelvis metida", img: "Butt_Lift_Bridge", work: true, muscles: ["glúteos", "abdomen"],
+    cues: ["Antes de subir, lleva el pubis hacia las costillas: la lumbar se aplana.", "Sube sin perder esa posición y aprieta el glúteo 3\" arriba. No arquees."] },
+  prone_y: { name: "Y boca abajo", fig: "prone_y", work: true, muscles: ["trapecio inferior", "espalda alta"],
+    cues: ["Frente cerca del suelo, brazos en Y y pulgares hacia el techo.", "Sube los brazos desde las escápulas y aguanta 2\". No levantes la barbilla."] },
+  wall_angel: { name: "Ángeles en la pared", fig: "wall_angel", work: true, muscles: ["serrato", "trapecio inferior"],
+    cues: ["Espalda y cabeza contra la pared, costillas abajo y pies a un palmo.", "Desliza los brazos de la W a la Y sin que la lumbar se separe."] },
+  door_pec: { name: "Pectoral en el marco de la puerta", fig: "door_pec", muscles: ["pectoral mayor y menor"],
+    cues: ["Antebrazo en el marco, codo a la altura del hombro.", "Da un paso adelante hasta notar el pecho. Sin adelantar la cabeza ni arquear."] },
+  plank_ppt: { name: "Plancha con pelvis metida", img: "Plank", work: true, muscles: ["abdomen", "glúteos"],
+    cues: ["Aprieta glúteos y lleva el pubis hacia las costillas.", "Empuja el suelo con los antebrazos. Mejor 30\" perfectos que un minuto hundido."] },
 };
 
 // Rutinas. dose: { reps, secs, sides } (sides = por lado)
 const ROUTINES = [
+  { id: "postura", name: "Postura", min: 10, when: "Los días sin gimnasio", tone: "Para la cadera inclinada hacia delante y los hombros hacia delante: sobre todo fuerza de glúteo, abdomen y espalda alta, y un poco de estiramiento.",
+    items: [["deadbug", { reps: 8, sides: true }], ["bridge_ppt", { reps: 12 }], ["hip_flexor", { reps: 8, sides: true }], ["prone_y", { reps: 10 }],
+      ["wall_angel", { reps: 10 }], ["door_pec", { secs: 30, sides: true }], ["plank_ppt", { secs: 30 }]] },
   { id: "cadera", name: "Cadera del corredor", min: 12, when: "Días de descanso o de fuerza", tone: "Movilidad completa de cadera, flexores y tobillos, como la del vídeo.",
     items: [["toe_sit", { secs: 30 }], ["ankle_sit", { secs: 30 }], ["hip_flexor", { reps: 8, sides: true }], ["wgs", { reps: 8, sides: true }],
       ["hip9090", { reps: 8, sides: true }], ["crab", { reps: 8 }], ["squat_ham", { reps: 8 }], ["cossack", { reps: 8, sides: true }],
@@ -92,6 +108,11 @@ const GYM_MEDIA = {
   "Curl femoral": ["Lying_Leg_Curls", "isquios"],
   "Gemelo sentado": ["Seated_Calf_Raise", "sóleo"],
   "Elevación de piernas colgado": ["Hanging_Leg_Raise", "abdomen, flexores de cadera"],
+  // Con monigote en vez de foto: [null, músculos, figura]
+  "Pogos (rebotes de tobillo)": [null, "gemelos, sóleo, tendón de Aquiles", "pogo"],
+  "Saltos al cajón": [null, "potencia de cuádriceps y glúteos", "box_jump"],
+  "Press Pallof": [null, "abdomen (que el tronco no gire)", "pallof"],
+  "Dead bug": [null, "abdomen profundo", "deadbug"],
   // Alternativas (para cambiar de ejercicio en el gimnasio)
   "Press banca en máquina": ["Machine_Bench_Press", "pecho, tríceps, hombro"],
   "Press banca con mancuernas": ["Dumbbell_Bench_Press", "pecho, tríceps, hombro"],
@@ -146,6 +167,10 @@ const GYM_MEDIA = {
 
 // Ejercicios parecidos para cambiar en el gimnasio (mismo músculo y patrón de movimiento)
 const EX_ALTS = {
+  "Remo en máquina": ["Remo en T", "Remo con mancuerna", "Remo en polea baja"],
+  "Subidas al cajón con mancuernas": ["Zancadas con mancuernas", "Zancada búlgara (mancuernas)"],
+  "Press Pallof": ["Plancha", "Dead bug"],
+  "Dead bug": ["Plancha", "Crunch en polea"],
   "Press banca con barra": ["Press banca en máquina", "Press banca con mancuernas", "Press banca en multipower", "Press inclinado con barra"],
   "Dominadas (lastre si haces más de 8)": ["Jalón al pecho", "Dominadas supinas", "Dominadas asistidas", "Jalón agarre estrecho"],
   "Press militar con mancuernas": ["Press militar con barra", "Press de hombro en máquina", "Press Arnold", "Press de hombro en multipower"],
@@ -183,6 +208,9 @@ const EX_ALTS = {
 // Qué rutina de movilidad toca según la sesión
 function mobilityFor(s) {
   if (!s) return [];
-  if (["run", "test", "race", "hybrid"].includes(s.kind)) return ["pre", "post"];
+  // Los días de gimnasio el trabajo de postura ya va dentro de la fuerza; el resto, rutina de 10'
+  if (s.kind === "hybrid" || s.kind === "race") return ["pre", "post"];
+  if (s.kind === "run" || s.kind === "test") return ["pre", "post", "postura"];
+  if (s.kind === "rest") return ["postura", "cadera"];
   return ["cadera"];
 }

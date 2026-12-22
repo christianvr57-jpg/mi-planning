@@ -14,10 +14,10 @@ function allFoods() {
 
 // Tipos de día según la sesión del plan 10K (hipertrofia + funcional + carrera)
 const DAY_TYPES = {
-  doble: { name: "Día doble", short: "Doble", kcal: 4350, p: 215, c: 585, f: 130, why: "Carrera (series o umbral) + fuerza de torso o brazos" },
-  pierna: { name: "Día de pierna", short: "Pierna", kcal: 4200, p: 210, c: 550, f: 128, why: "Pierna A o B + funcional" },
-  torso: { name: "Día de torso", short: "Torso", kcal: 3650, p: 197, c: 435, f: 120, why: "Torso B o sesiones ligeras" },
-  tirada: { name: "Tirada larga", short: "Tirada", kcal: 4050, p: 210, c: 560, f: 108, why: "Tirada larga del domingo o test de 10 km" },
+  doble: { name: "Día doble", short: "Doble", kcal: 4350, p: 215, c: 585, f: 130, why: "Umbral + Full body B" },
+  pierna: { name: "Día de fuerza running", short: "Fuerza", kcal: 4200, p: 210, c: 550, f: 128, why: "Fuerza running, o doble de intensidad media" },
+  torso: { name: "Día de full body", short: "Full body", kcal: 3650, p: 197, c: 435, f: 120, why: "Full body, con o sin rodaje corto" },
+  tirada: { name: "Tirada larga", short: "Tirada", kcal: 4050, p: 210, c: 560, f: 108, why: "Series, test o tirada con ritmo" },
   suave: { name: "Día suave", short: "Suave", kcal: 3450, p: 190, c: 405, f: 118, why: "Rodajes cortos y descargas" },
   descanso: { name: "Descanso", short: "Descanso", kcal: 3100, p: 182, c: 342, f: 113, why: "Sin entreno" },
   carga: { name: "Carga de hidratos", short: "Carga", kcal: 4050, p: 200, c: 650, f: 70, why: "Jueves y viernes antes del 10K: muchos hidratos, poca grasa y fibra" },

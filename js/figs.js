@@ -49,6 +49,38 @@ const Figs = (() => {
     leg_side: { dur: 1600, front: true, hl: [["nH", "nK"]], poses: [
       P({ H: [100, 22], N: [100, 35], P: [100, 77], fH: [93, 79], nH: [107, 79], nE: [86, 54], nW: [86, 38], fE: [114, 54], fW: [114, 38], fK: [93, 102], fA: [93, 125], nK: [96, 101], nA: [80, 118] }),
       P({ H: [98, 22], N: [99, 35], P: [101, 77], fH: [94, 79], nH: [108, 79], nE: [86, 54], nW: [86, 38], fE: [114, 54], fW: [114, 38], fK: [93, 102], fA: [93, 125], nK: [128, 95], nA: [146, 110] })] },
+    // Dead bug (tumbado boca arriba): brazo y pierna contrarios, sin despegar la lumbar
+    deadbug: { dur: 5200, low: true, hl: [["N", "P"]], poses: [
+      P({ H: [40, 116], N: [53, 119], P: [97, 121], nE: [54, 98], nW: [55, 76], fE: [57, 98], fW: [59, 76], nK: [101, 97], nA: [126, 97], nT: [129, 87], fK: [104, 96], fA: [129, 95], fT: [132, 85] }),
+      P({ H: [40, 116], N: [53, 119], P: [97, 121], nE: [54, 98], nW: [55, 76], fE: [34, 108], fW: [12, 116], nK: [121, 113], nA: [146, 118], nT: [150, 108], fK: [104, 96], fA: [129, 95], fT: [132, 85] }),
+      P({ H: [40, 116], N: [53, 119], P: [97, 121], nE: [54, 98], nW: [55, 76], fE: [57, 98], fW: [59, 76], nK: [101, 97], nA: [126, 97], nT: [129, 87], fK: [104, 96], fA: [129, 95], fT: [132, 85] }),
+      P({ H: [40, 116], N: [53, 119], P: [97, 121], nE: [34, 107], nW: [12, 115], fE: [57, 98], fW: [59, 76], nK: [101, 97], nA: [126, 97], nT: [129, 87], fK: [121, 112], fA: [146, 116], fT: [150, 106] })] },
+    // Ángeles en la pared (vista frontal): de la W a la Y
+    wall_angel: { dur: 4200, front: true, hl: [["N", "nE"], ["N", "fE"]], poses: [
+      P({ H: [100, 26], N: [100, 40], P: [100, 80], nH: [93, 82], fH: [107, 82], nE: [80, 54], nW: [74, 31], fE: [120, 54], fW: [126, 31], nK: [91, 104], nA: [89, 125], fK: [109, 104], fA: [111, 125] }),
+      P({ H: [100, 26], N: [100, 40], P: [100, 80], nH: [93, 82], fH: [107, 82], nE: [83, 25], nW: [78, 5], fE: [117, 25], fW: [122, 5], nK: [91, 104], nA: [89, 125], fK: [109, 104], fA: [111, 125] })] },
+    // Y tumbado boca abajo: subir los brazos con los pulgares arriba
+    prone_y: { dur: 3600, low: true, hl: [["N", "nE"]], poses: [
+      P({ H: [138, 118], N: [126, 121], P: [83, 122], nE: [148, 125], nW: [169, 126], fE: [146, 123], fW: [167, 124], nK: [58, 124], nA: [34, 125], nT: [25, 127], fK: [60, 122], fA: [36, 123], fT: [27, 126] }),
+      P({ H: [138, 114], N: [126, 119], P: [83, 122], nE: [147, 110], nW: [167, 100], fE: [145, 108], fW: [165, 98], nK: [58, 124], nA: [34, 125], nT: [25, 127], fK: [60, 122], fA: [36, 123], fT: [27, 126] })] },
+    // Pectoral en el marco de la puerta: antebrazo apoyado y paso adelante
+    door_pec: { dur: 4400, wall: 78, hl: [["N", "nE"]], poses: [
+      P({ H: [98, 22], N: [97, 36], P: [96, 78], nE: [81, 38], nW: [81, 16], fE: [104, 58], fW: [106, 80], nK: [106, 101], nA: [106, 125], nT: [117, 127], fK: [92, 102], fA: [84, 124], fT: [95, 127] }),
+      P({ H: [112, 24], N: [109, 38], P: [106, 79], nE: [83, 38], nW: [81, 16], fE: [115, 60], fW: [117, 82], nK: [120, 101], nA: [114, 125], nT: [125, 127], fK: [96, 102], fA: [82, 122], fT: [92, 127] })] },
+    // Pogos: rebotes de tobillo con la pierna casi recta
+    pogo: { dur: 900, hl: [["nK", "nA"], ["fK", "fA"]], poses: [
+      P({ H: [100, 28], N: [100, 41], P: [98, 82], nE: [92, 61], nW: [109, 72], fE: [96, 61], fW: [112, 71], nK: [104, 104], nA: [98, 124], nT: [109, 127], fK: [107, 103], fA: [101, 123], fT: [112, 126] }),
+      P({ H: [100, 12], N: [100, 25], P: [99, 67], nE: [92, 45], nW: [109, 54], fE: [96, 45], fW: [112, 53], nK: [101, 91], nA: [99, 111], nT: [107, 121], fK: [104, 90], fA: [102, 110], fT: [110, 120] })] },
+    // Salto al cajón
+    box_jump: { dur: 4000, box: [118, 101, 60, 28], hl: [["P", "nK"]], poses: [
+      P({ H: [66, 54], N: [61, 67], P: [42, 96], nE: [44, 82], nW: [28, 94], fE: [47, 81], fW: [31, 93], nK: [66, 101], nA: [53, 124], nT: [65, 127], fK: [69, 100], fA: [56, 123], fT: [68, 126] }),
+      P({ H: [100, 14], N: [97, 27], P: [88, 66], nE: [116, 24], nW: [132, 10], fE: [119, 26], fW: [135, 12], nK: [110, 72], nA: [102, 92], nT: [113, 94], fK: [113, 71], fA: [105, 91], fT: [116, 93] }),
+      P({ H: [154, 28], N: [150, 41], P: [134, 72], nE: [168, 52], nW: [184, 44], fE: [171, 53], fW: [187, 45], nK: [158, 77], nA: [146, 97], nT: [157, 99], fK: [161, 76], fA: [149, 96], fT: [160, 99] }),
+      P({ H: [148, 8], N: [148, 18], P: [147, 54], nE: [142, 36], nW: [146, 54], fE: [152, 36], fW: [156, 54], nK: [148, 76], nA: [146, 97], nT: [157, 99], fK: [151, 75], fA: [149, 96], fT: [160, 99] })] },
+    // Press Pallof: la goma tira de lado y el tronco no gira
+    pallof: { dur: 3600, hl: [["N", "P"]], poses: [
+      P({ H: [100, 24], N: [99, 37], P: [96, 79], nE: [90, 58], nW: [110, 50], fE: [94, 58], fW: [112, 49], nK: [103, 102], nA: [97, 125], nT: [108, 127], fK: [106, 101], fA: [100, 124], fT: [111, 126] }),
+      P({ H: [100, 24], N: [99, 37], P: [96, 79], nE: [120, 46], nW: [142, 48], fE: [122, 45], fW: [144, 47], nK: [103, 102], nA: [97, 125], nT: [108, 127], fK: [106, 101], fA: [100, 124], fT: [111, 126] })] },
   };
 
   const ease = (t) => t * t * (3 - 2 * t);
@@ -77,9 +109,9 @@ const Figs = (() => {
   }
   function svg(id) {
     const f = FIGS[id]; if (!f) return "";
-    return `<svg class="fig" data-fig="${id}" viewBox="0 0 200 140" role="img" aria-label="Animación del ejercicio">
-      <line class="f-ground" x1="8" y1="129" x2="192" y2="129"/>${f.wall ? `<line class="f-ground" x1="${f.wall}" y1="10" x2="${f.wall}" y2="129"/>` : ""}
-      <g class="f-dot"></g><path class="f-far"/><path class="f-hl"/><path class="f-near"/><circle class="f-head" r="9"/></svg>`;
+    return `<svg class="fig${f.low ? " low" : ""}" data-fig="${id}" viewBox="0 0 200 140" role="img" aria-label="Animación del ejercicio">
+      <line class="f-ground" x1="8" y1="129" x2="192" y2="129"/>${f.wall ? `<line class="f-ground" x1="${f.wall}" y1="10" x2="${f.wall}" y2="129"/>` : ""}${f.box ? `<rect class="f-box" x="${f.box[0]}" y="${f.box[1]}" width="${f.box[2]}" height="${f.box[3]}" rx="3"/>` : ""}
+      <g class="f-dot"></g><path class="f-far"/><path class="f-near"/><path class="f-hl"/><circle class="f-head" r="9"/></svg>`;
   }
   let raf = 0;
   function loop(ts) {

@@ -245,7 +245,7 @@
       const runGroup = g.t === "Mañana" || (!g.t && ["run", "test", "race"].includes(s.kind));
       if (runGroup) {
         const ro = ATHLETE.targets[target()].pace.replace("/km", "");
-        const run = items.map((x) => x === "C" ? "Calent: 2 km Z1-Z2 + 4x80 m" : x === "VC" ? "Calma: 1,5 km Z1" : x.replace(/^C \((\d+')\)/, "Calent. $1").replace(/\bRO\b/g, `RO (${ro})`));
+        const run = items.map((x) => x === "C" ? "Calent: 1,5 km Z1-Z2 + 4x80 m" : x === "VC" ? "Calma: 1 km Z1" : x.replace(/^C \((\d+')\)/, "Calent. $1").replace(/\bRO\b/g, `RO (${ro})`));
         notes.push({ title: g.t === "Mañana" ? "Carrera (mañana)" : "Carrera", text: [g.t === "Mañana" ? "MAÑANA" : s.title.toUpperCase(), ...run].map(watchTxt).join("|") });
         return;
       }
@@ -262,7 +262,7 @@
       rows.forEach((r, i) => {
         const ex = exSwap(r.ex, s.id);
         const prev = lastSets(ex, s.date);
-        const sug = suggestKg(k, parseScheme(r.values[ci]), prev);
+        const sug = suggestKg(k, parseScheme(r.values[ci]), prev, ex);
         const lines = [`${i + 1}/${rows.length} ${shortEx(ex)}`, r.values[ci]];
         if (sug) lines.push(`Hoy: ${kgStr(sug.kg)} kg${sug.up ? " (sube)" : ""}`);
         if (prev) lines.push(`Ult: ${prev.text}`);
@@ -293,11 +293,13 @@
     "Curl martillo": ["Curl martillo", "Martillo"], "Dominadas supinas": ["Domin supinas", "Supinas"], "Peso muerto convencional": ["Peso muerto", "PM"],
     "Zancada búlgara (mancuernas)": ["Bulgara", "Bulgara"], "Hip thrust": ["Hip thrust", "Hip thr"],
     "Curl femoral": ["Curl femoral", "Femoral"], "Gemelo sentado": ["Gemelo sent", "Gem sent"], "Elevación de piernas colgado": ["Elev piernas", "Elev pier"],
+    "Pogos (rebotes de tobillo)": ["Pogos", "Pogos"], "Saltos al cajón": ["Salto cajon", "Cajon"], "Subidas al cajón con mancuernas": ["Subida cajon", "Subidas"],
+    "Press Pallof": ["Pallof", "Pallof"], "Dead bug": ["Dead bug", "Dead bug"], "Remo en máquina": ["Remo maquina", "Remo maq"],
   };
   // Descanso entre series: básicos pesados 3', multiarticulares 2', aislamiento 90" o 60"
   const REST_RULES = [[/sentadilla (trasera|frontal|en multipower)|sentadilla hack|peso muerto (convencional|sumo|con barra)|press banca(?! agarre)/i, "3m"],
     [/dominadas|press militar|press de hombro|press arnold|remo|press inclinado|press declinado|press banca|jalón|fondos|prensa|rumano|búlgara|zancadas|subidas|buenos días|hip thrust|puente de glúteo/i, "2m"],
-    [/extensión de cuádriceps|curl femoral|curl con barra|press francés|curl inclinado|aperturas/i, "90s"]];
+    [/pogos|saltos al cajón|extensión de cuádriceps|curl femoral|curl con barra|press francés|curl inclinado|aperturas/i, "90s"]];
   const restFor = (ex) => (REST_RULES.find(([re]) => re.test(ex)) || [, "60s"])[1];
   const restLabel = (r) => r.replace("m", "'").replace("s", "\"");
   // Finishers en una línea
@@ -305,7 +307,7 @@
     esp1: "Fx 5x ski 10+8 thrust", esp2: "Fx 4x sled+sandbag", afi1: "Fx 4x remo200+10 KB", core: "Core plank/Pallof/bug" };
   const schemeParts = (v) => {
     const m = v.match(/^(.*?)\s*RIR\s*(.*)$/i);
-    const sets = watchTxt((m ? m[1] : v).replace(/\/pierna/, "/p").replace(/máx/i, "max"));
+    const sets = watchTxt((m ? m[1] : v).replace(/\/pierna/, "/p").replace(/\/lado/, "/l").replace(/máx/i, "max"));
     return { sets, rir: m ? "R" + watchTxt(m[2]) : "" };
   };
   // Línea de un ejercicio: «Sentadilla 4x6-8 R2 85 3m» (kg y descanso). Si no cabe, quita el RIR y luego acorta el nombre.
@@ -350,7 +352,7 @@
         const sc = parseScheme(r.values[ci]);
         if (!sc) return;
         const ex = exSwap(r.ex, s.id);
-        const sug = suggestKg(k, sc, lastSets(ex, s.date));
+        const sug = suggestKg(k, sc, lastSets(ex, s.date), ex);
         lines.push(exLine(ex, r.values[ci], sug ? sug.kg : null));
       });
     });
@@ -518,7 +520,7 @@
     return { sets: 3, reps: null };
   }
   const isDumbbell = (ex) => /mancuerna|martillo|laterales|arnold/i.test(ex);
-  const isBodyweight = (ex) => /dominadas(?! asistidas)|fondos en paralelas|rodillas en paralelas|plancha/i.test(ex);
+  const isBodyweight = (ex) => /dominadas(?! asistidas)|fondos en paralelas|rodillas en paralelas|plancha|pogos|saltos al cajón|dead bug|rueda abdominal/i.test(ex);
   // Ejercicio que se hace de verdad: cambio de esta sesión, cambio fijo («siempre») o el del plan
   const exSwap = (ex, sid) => ((Store.settings.exSwapDay || {})[sid] || {})[ex] || (Store.settings.exSwaps || {})[ex] || ex;
   const kgStr = (n) => (n == null ? "PC" : fmtNum(n, 2));
@@ -546,12 +548,14 @@
     return null;
   }
   // Sugerencia según las reglas del plan: si completaste todas las series y reps, +2,5 kg torso / +5 kg pierna
-  function suggestKg(k, scheme, prev) {
+  // En los full body hay pierna y torso: el salto depende del ejercicio
+  const STEP5 = /sentadilla|peso muerto|hip thrust|prensa|gemelo/i;
+  function suggestKg(k, scheme, prev, ex) {
     if (!prev?.sets?.length) return null;
     const top = Math.max(...prev.sets.map((x) => x.kg || 0));
     if (!top) return null;
     const allDone = scheme && prev.sets.length >= scheme.sets && (!scheme.reps || prev.sets.every((x) => (x.reps || 0) >= scheme.reps));
-    return { kg: allDone ? top + (STRENGTH[k]?.legs ? 5 : 2.5) : top, up: allDone };
+    return { kg: allDone ? top + (["FR", "FA", "FB"].includes(k) ? (STEP5.test(ex) ? 5 : 2.5) : STRENGTH[k]?.legs ? 5 : 2.5) : top, up: allDone };
   }
 
   function strengthBlock(k, week, sessionId, editable) {
@@ -578,7 +582,7 @@
     if (!scheme) return "";
     const ex = name || exSwap(r.ex, s.id);
     const prev = lastSets(ex, s.date);
-    const sug = suggestKg(k, scheme, prev);
+    const sug = suggestKg(k, scheme, prev, ex);
     const saved = savedIn || log?.sets?.[ex] || [];
     const n = Math.max(scheme.sets, saved.length);
     const last = saved[saved.length - 1];
@@ -602,7 +606,7 @@
     const fixed = (Store.settings.exSwaps || {})[orig];
     const opts = [orig, ...(EX_ALTS[orig] || [])];
     if (!opts.includes(current)) opts.push(current);
-    const thumb = (ex) => GYM_MEDIA[ex] ? `<span class="exthumb"><img src="img/ex/${GYM_MEDIA[ex][0]}/0.jpg" alt="" loading="lazy"></span>` : `<span class="exthumb none">⇄</span>`;
+    const thumb = (ex) => GYM_MEDIA[ex]?.[2] ? `<span class="exthumb figt">${Figs.svg(GYM_MEDIA[ex][2])}</span>` : GYM_MEDIA[ex] ? `<span class="exthumb"><img src="img/ex/${GYM_MEDIA[ex][0]}/0.jpg" alt="" loading="lazy"></span>` : `<span class="exthumb none">⇄</span>`;
     const row = (ex) => `<button type="button" class="swaprow ${ex === current ? "on" : ""}" data-pick="${esc(ex)}">${thumb(ex)}<span class="ex-name">${esc(ex)}<small>${ex === orig ? "El del plan" : GYM_MEDIA[ex] ? esc(GYM_MEDIA[ex][1]) : "Tuyo"}</small></span>${ex === current ? "<b>✓</b>" : ""}</button>`;
     openSheetHtml("Cambiar ejercicio", `<p class="muted">Parecidos a <b>${esc(orig)}</b>. Las series y los pesos se guardan con el que elijas, así cada uno tiene su progreso.</p>
       <div class="seg swapscope"><button type="button" data-scope="sesion" class="on">Solo hoy</button><button type="button" data-scope="siempre">Siempre</button></div>
@@ -700,7 +704,20 @@
   const mediaHtml = (m, cls = "") => m.fig ? `<div class="media fig-wrap ${cls}">${Figs.svg(m.fig)}</div>`
     : `<div class="media anim ${cls}"><img src="img/ex/${m.img}/0.jpg" alt="" loading="lazy"><img class="b" src="img/ex/${m.img}/1.jpg" alt="" loading="lazy"></div>`;
   const doseTxt = (d) => `${d.reps ? `${d.reps} reps` : `${d.secs}"`}${d.sides ? " por lado" : ""}`;
-  const exThumb = (name) => GYM_MEDIA[name] ? `<button type="button" class="exthumb" data-exmedia="${esc(name)}" aria-label="Ver cómo se hace ${esc(name)}"><img src="img/ex/${GYM_MEDIA[name][0]}/0.jpg" alt="" loading="lazy"></button>` : "";
+  const exThumb = (name) => GYM_MEDIA[name]?.[2] ? `<button type="button" class="exthumb figt" data-exmedia="${esc(name)}" aria-label="Ver cómo se hace ${esc(name)}">${Figs.svg(GYM_MEDIA[name][2])}</button>` : GYM_MEDIA[name] ? `<button type="button" class="exthumb" data-exmedia="${esc(name)}" aria-label="Ver cómo se hace ${esc(name)}"><img src="img/ex/${GYM_MEDIA[name][0]}/0.jpg" alt="" loading="lazy"></button>` : "";
+  // Claves de los ejercicios nuevos o en los que la postura lo cambia todo
+  const EX_CUES = {
+    "Pogos (rebotes de tobillo)": ["Salta en el sitio con las rodillas casi rectas: el rebote sale del tobillo.", "Contacto cortísimo y silencioso, como si el suelo quemara."],
+    "Saltos al cajón": ["Cajón de 40–60 cm. Salta con todo y aterriza suave, en la misma postura en la que sales.", "Baja andando, no saltando. Descansa hasta estar fresco."],
+    "Press Pallof": ["De lado a la polea o goma, a la altura del pecho.", "Estira los brazos, aguanta 2\" y vuelve. El tronco no gira."],
+    "Dead bug": MOVES.deadbug.cues,
+    "Hip thrust": ["Barbilla recogida y costillas abajo.", "Termina con la pelvis metida y el glúteo apretado 1\", sin arquear la lumbar."],
+    "Zancada búlgara (mancuernas)": ["Aprieta el glúteo de la pierna de atrás: notarás estirarse el flexor de esa cadera.", "Tronco algo inclinado y rodilla en línea con el pie."],
+    "Rueda abdominal": ["Empieza con la pelvis metida y avanza solo hasta donde no se hunda la lumbar.", "Si cuesta, hazla contra una pared para limitar el recorrido."],
+    "Remo en máquina": ["Pecho apoyado. Empieza llevando las escápulas atrás y abajo.", "Aguanta 1\" al final, sin encoger los hombros."],
+    "Face pull": ["Polea a la altura de la cara; tira hacia la frente abriendo los codos.", "Termina con los pulgares mirando atrás."],
+    "Subidas al cajón con mancuernas": ["Cajón a la altura de la rodilla. Empuja solo con la pierna de arriba.", "Sube con intención y baja en 2–3\"."],
+  };
   const mobDone = (date) => (Store.settings.mob || {})[date] || [];
   function mobChips(s) {
     const ids = mobilityFor(s);
@@ -720,13 +737,13 @@
   }
   function openExercise(name) {
     const g = GYM_MEDIA[name];
-    openSheetHtml(name, `${g ? `${mediaHtml({ img: g[0] }, "big")}<p class="muscles">Trabaja: <b>${esc(g[1])}</b></p>` : ""}
-      <h3 class="mt">Tu progreso</h3>${exProgressHtml(name)}${g ? `<p class="muted tiny">Imágenes: free-exercise-db (dominio público).</p>` : ""}`);
+    openSheetHtml(name, `${g ? `${mediaHtml(g[2] ? { fig: g[2] } : { img: g[0] }, "big")}<p class="muscles">Trabaja: <b>${esc(g[1])}</b></p>` : ""}
+      ${EX_CUES[name] ? `<ul class="cues">${EX_CUES[name].map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}<h3 class="mt">Tu progreso</h3>${exProgressHtml(name)}${g && !g[2] ? `<p class="muted tiny">Imágenes: free-exercise-db (dominio público).</p>` : ""}`);
     bindTips();
   }
   function openMove(id, dose) {
     const m = MOVES[id];
-    openSheetHtml(m.name, `${mediaHtml(m, "big")}${dose ? `<div class="pdose"><b class="small">${doseTxt(dose)}</b></div>` : ""}<ul class="cues">${m.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p class="muscles">Estira: <b>${esc(m.muscles.join(", "))}</b></p>`);
+    openSheetHtml(m.name, `${mediaHtml(m, "big")}${dose ? `<div class="pdose"><b class="small">${doseTxt(dose)}</b></div>` : ""}<ul class="cues">${m.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p class="muscles">${m.work ? "Trabaja" : "Estira"}: <b>${esc(m.muscles.join(", "))}</b></p>`);
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-exmedia]");
@@ -786,7 +803,7 @@
         <div class="sheet-body">${mediaHtml(m, "big")}
           <div class="pdose">${st.side ? `<span class="side">${st.side}</span>` : ""}${st.d.secs ? `<b id="pClock">${left}"</b>` : `<b>${st.d.reps} reps</b>`}</div>
           <ul class="cues">${m.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
-          <p class="muscles">Estira: <b>${esc(m.muscles.join(", "))}</b></p></div>
+          <p class="muscles">${m.work ? "Trabaja" : "Estira"}: <b>${esc(m.muscles.join(", "))}</b></p></div>
         <div class="pctl"><button class="btn" data-prev ${i === 0 ? "disabled" : ""} aria-label="Anterior">←</button>
           ${st.d.secs ? `<button class="btn primary grow" data-timer>${timer ? "Pausa" : left < st.d.secs ? "Seguir" : "Empezar"}</button>` : `<button class="btn primary grow" data-next>Hecho ✓</button>`}
           <button class="btn" data-skip aria-label="Siguiente">→</button></div></div>`;
@@ -805,7 +822,7 @@
   function viewMovilidad() {
     const t = todaySession(), rec = mobilityFor(t), done = mobDone(todayISO());
     app.innerHTML = `
-      <section class="pagehead"><div class="eyebrow">Para corredores · cadera, flexores y tobillos</div><h1 class="display">Movilidad</h1>
+      <section class="pagehead"><div class="eyebrow">Para corredores · postura, cadera y tobillos</div><h1 class="display">Movilidad y postura</h1>
         <p class="muted">Hoy toca <b>${rec.map((id) => ROUTINES.find((r) => r.id === id).name.toLowerCase()).join(" y ")}</b>. Toca un ejercicio para ver cómo se hace, o empieza la rutina guiada con cronómetro.</p></section>
       ${ROUTINES.map((r) => `<section class="card routine ${rec.includes(r.id) ? "rec" : ""}">
         <div class="row-between"><div><div class="eyebrow">${esc(r.when)}${rec.includes(r.id) ? " · toca hoy" : ""}</div><h2>${esc(r.name)}</h2></div><span class="pill">${r.min}'</span></div>
@@ -813,7 +830,7 @@
         <div class="mlist">${r.items.map(([id, d]) => `<button type="button" class="mrow" data-move="${id}" data-routine="${r.id}">${mediaHtml(MOVES[id], "thumb")}<span><b>${esc(MOVES[id].name)}</b><small>${doseTxt(d)}</small></span></button>`).join("")}</div>
         <button class="btn ${done.includes(r.id) ? "" : "primary"} block" data-play="${r.id}">${done.includes(r.id) ? "✓ Hecha hoy · repetir" : "▶ Empezar rutina guiada"}</button>
       </section>`).join("")}
-      <p class="muted tiny credits">Fotos: free-exercise-db (dominio público). Monigotes: en rojo, la zona que se estira.</p>`;
+      <p class="muted tiny credits">Fotos: free-exercise-db (dominio público). Monigotes: en rojo, la zona que trabaja o se estira.</p>`;
     Figs.start();
   }
 
@@ -977,7 +994,7 @@
     const keys = STRENGTH_ORDER;
     const sel = keys.includes(k) ? k : null;
     app.innerHTML = `
-      <section class="pagehead"><div class="eyebrow">Hipertrofia · ${keys.length} sesiones por semana</div><h1 class="display">Fuerza</h1>
+      <section class="pagehead"><div class="eyebrow">Running, músculo y postura · ${keys.length} sesiones por semana</div><h1 class="display">Fuerza</h1>
       <p class="muted">${keys.map((x) => `${STRENGTH[x].label} (${STRENGTH[x].day.toLowerCase()})`).join(" · ")}. Resaltada, la columna de la semana ${wn}.</p>
       <div class="catchips">${keys.map((x) => `<a href="#/fuerza/${x}" class="chiplink ${sel === x ? "on" : ""}">${STRENGTH[x].label}</a>`).join("")}<a href="#/fuerza" class="chiplink ${!sel ? "on" : ""}">Todas</a></div></section>
       ${(sel ? [sel] : keys).map((x) => {
@@ -1250,7 +1267,7 @@
         ${tests.map((t) => { const sec = t.v ? toSec(t.v) : null;
           return `<tr><td>${t.label}<small class="src">${fmtDate(t.s.date)}</small></td><td>${sec ? `<a href="#/sesion/${t.s.id}"><b>${esc(t.v)}</b></a>` : "—"}</td><td>${sec ? fmtSec(sec / t.dist) + "/km" : ""}</td><td>${sec ? fmtSec(sec * Math.pow(10 / t.dist, 1.06)) : ""}</td></tr>`; }).join("")}
       </tbody></table></div>
-      <p class="muted tiny">Para el sub-38 deberías hacer el 5 km en ~18:15 y el test de 10 km (S10) por debajo de 39:00.</p>
+      <p class="muted tiny">Para el sub-40 hace falta un 5 km de ~19:10; para 41:30, de unos 19:55. Se mide en la S8 y en la S12.</p>
     </section>`;
   }
 
@@ -1265,47 +1282,40 @@
     return out;
   }
   const PHASE_INFO = {
-    base: "Vuelta a correr en Z2. Desde la S3, 5 días de carrera y 3 de fuerza, con un fartlek y un tempo suave. Fuerza a RIR 3.",
-    descarga: "−30 % de volumen en fuerza y carrera. En la S8, retest de 5 km con la fatiga baja.",
-    desarrollo: "Llegan las series (800 m a 1,2 km) a ritmo de tu 5 km, el umbral y tiradas de hasta 15 km.",
-    especifica: "Bloques largos cerca del ritmo de 10K. La pierna baja un poco de volumen; el torso sigue fuerte. Test de 10 km.",
-    afinado: "Últimas sesiones duras a ritmo de carrera. La pierna pasa a mantenimiento.",
+    base: "Volver a correr con regularidad, casi todo suave: de 16 a 23 km por semana. Se aprenden los saltos y la fuerza pesada.",
+    descarga: "Menos series y menos kilómetros. En la S8 y la S12, test de 5 km con la fatiga baja.",
+    desarrollo: "Series de 800 m y 1 km a ritmo de tu 5 km, umbral los viernes y tirada de hasta 10 km. La fuerza, en su punto más alto.",
+    especifica: "Bloques a ritmo de 10K. La fuerza pasa a mantenimiento: pesada, con pocas series.",
+    afinado: "Menos kilómetros con la misma intensidad. Última Fuerza running, ligera.",
     carrera: "Frescura: poco volumen, toques de ritmo, carga de hidratos jueves y viernes.",
   };
   const WEEK_TEMPLATE = [
-    ["Lunes", "Rodaje Z2", "Torso A"],
-    ["Martes", "Series", ""],
-    ["Miércoles", "Pierna + funcional", ""],
-    ["Jueves", "Rodaje Z2 + progresivos", ""],
-    ["Viernes", "Umbral o tempo", "Torso B + brazos"],
-    ["Sábado", "Descanso", ""],
-    ["Domingo", "Tirada larga", ""],
+    ["Lunes", "Rodaje corto Z2", "Full body A"],
+    ["Martes", "Series", "Postura 10'"],
+    ["Miércoles", "Fuerza running", ""],
+    ["Jueves", "Rodaje Z2 + progresivos", "Postura 10'"],
+    ["Viernes", "Umbral", "Full body B"],
+    ["Sábado", "Descanso", "Postura 10'"],
+    ["Domingo", "Tirada larga", "Postura 10'"],
   ];
-  const FX_BY_PHASE = [
-    ["Base (S1–S4)", [FX.base1, FX.base2]],
-    ["Desarrollo (S5–S8)", [FX.des1, FX.des2]],
-    ["Específica (S9–S12)", [FX.esp1, FX.esp2]],
-    ["Afinado (S13–S15)", [FX.afi1, FX.core]],
-  ];
-
   function viewGuia() {
     const tg = target();
     const tests = ALL.filter((s) => s.metrics);
     const cw = currentWeekNum();
     app.innerHTML = `
       <section class="pagehead"><div class="eyebrow">Plan 10K · ${WEEKS.length} semanas</div><h1 class="display">Guía</h1>
-        <p class="muted">Prioridad: ganar músculo. La carrera se entrena 3 días con calidad para correr el 10K del ${fmtDate(RACE_DATE, true)} lo mejor posible.</p></section>
+        <p class="muted">Prioridad: rendir más corriendo, con el 10K del ${fmtDate(RACE_DATE, true)} como meta. La fuerza empuja en esa dirección, el full body mantiene y suma músculo, y la postura se trabaja a diario.</p></section>
 
       <section class="card"><h2>Tu objetivo</h2>
         <div class="goals">${["A", "B"].map((k) => `<div class="goal-card ${k === tg ? "on" : ""}"><small>${k === tg ? "Activo · " : ""}Objetivo ${k}</small><b>${ATHLETE.targets[k].total}</b><span>${ATHLETE.targets[k].pace}</span></div>`).join("")}</div>
-        <p class="muted tiny">El test de 10 km del ${fmtDate(tests.find((s) => s.metrics === "test10k")?.date || RACE_DATE, true)} decide con cuál sales: por debajo de 39:00, objetivo A; si no, B. Cámbialo en <a class="link" href="#/datos">Datos</a>. En <a class="link" href="#/progreso">Progreso</a> tienes tu predicción actualizada.</p>
+        <p class="muted tiny">El test de 5 km de la S12 decide con cuál sales: en 19:10 o menos, a por el sub-40 (B); si no, A. Cámbialo en <a class="link" href="#/datos">Datos</a>. En <a class="link" href="#/progreso">Progreso</a> tienes tu predicción actualizada.</p>
       </section>
 
-      <section class="card"><h2>Semana tipo</h2><p class="muted">6 días, 2 dobles. Carrera por la mañana y fuerza por la tarde, con 6 h y una comida entre medias.</p>
+      <section class="card"><h2>Semana tipo</h2><p class="muted">6 días, 2 dobles, desde la S10. En la S5 corres 3 días y de la S6 a la S9, 4. Carrera por la mañana y fuerza por la tarde, con 6 h y una comida entre medias.</p>
         <div class="scroll-x"><table class="tbl week-tpl"><thead><tr><th>Día</th><th>Mañana</th><th>Tarde</th></tr></thead><tbody>
         ${WEEK_TEMPLATE.map(([d, m, t]) => `<tr><td><b>${d}</b></td><td>${richText(m)}</td><td>${t ? richText(t) : "<span class='muted'>—</span>"}</td></tr>`).join("")}
         </tbody></table></div>
-        <p class="muted tiny">Desde la S3. Los días duros van juntos (series el martes y pierna el miércoles) para que el jueves sea suave de verdad; la pierna queda 2 días antes del umbral y 4 antes de las series. El sábado de descanso deja las piernas frescas para la tirada.</p>
+        <p class="muted tiny">Fuerza running va el día después de las series y dos antes del umbral. El full body del lunes lleva la pierna que menos agujetas deja, porque al día siguiente hay series. El sábado descansas para la tirada.</p>
       </section>
 
       <section class="card"><h2>Fases</h2>
@@ -1317,20 +1327,26 @@
         <div class="timeline-v">${tests.map((s) => `<div><b>${fmtDate(s.date, true)}</b><span><a class="link" href="#/sesion/${s.id}">${esc(s.title)}</a>${s.metrics === "test5k" ? " · con él ajustamos ritmos" : s.metrics === "test10k" ? " · decide el objetivo A o B" : " · la carrera"}</span></div>`).join("")}</div>
       </section>
 
-      <section class="card"><h2>Zonas y ritmos</h2><p class="muted">Calculadas con tu test de 5 km del 4 dic (20:27). Se recalculan con el retest de 5 km (S8) y el test de 10 km (S10).</p>
+      <section class="card"><h2>Zonas y ritmos</h2><p class="muted">Calculadas con tu test de 5 km del 4 dic (20:27). Se recalculan con los tests de 5 km de la S8 y la S12. Los rodajes, más lentos de lo que apetece: si no puedes hablar, afloja.</p>
         <div class="zones">${ZONES.map((z) => `<div class="zone"><span class="zchip z-${z.z.toLowerCase()}">${z.z}</span><div><b>${z.name}</b><small>${z.use}</small></div>
           <div class="zone-v"><b>${z.z === "RO" ? ATHLETE.targets[tg].pace : z.pace}</b><small>${z.hr !== "—" ? z.hr + " FC umbral" : ""}</small></div></div>`).join("")}</div>
         ${hrZones()}
         <p class="muted tiny mt">Las series se miden por metros. En pista, vuelta automática por distancia en el reloj (o pulsa vuelta al llegar a los metros de la serie).</p></section>
 
-      <section class="card"><h2>Hipertrofia</h2><p class="muted">3 días: torso 2 veces por semana y pierna 1 (la carrera hace el resto del trabajo de pierna). Detalle y progresión en <a class="link" href="#/fuerza">Fuerza</a>.</p>
+      <section class="card"><h2>Fuerza</h2><p class="muted">3 días: uno de fuerza para correr mejor (pesado y con saltos) y dos full body de hipertrofia. Detalle y progresión en <a class="link" href="#/fuerza">Fuerza</a>.</p>
         <ul class="bul">${STRENGTH_RULES.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
         <div class="split">${STRENGTH_ORDER.map((k) => `<a href="#/fuerza/${k}" class="split-item"><span class="fbadge">${k}</span><b>${STRENGTH[k].label}</b><small>${STRENGTH[k].day}</small></a>`).join("")}</div>
       </section>
 
-      <section class="card"><h2>Funcional</h2><p class="muted">Finisher de 8–12' al final de la Pierna del miércoles: acondicionamiento y cuerpo entero sin restar a la hipertrofia ni castigar la pierna antes de correr.</p>
-        ${FX_BY_PHASE.map(([ph, list]) => `<h3 class="mt">${ph}</h3><ul class="bul">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
-        <p class="muted tiny mt">Cargas que te dejen moverte sin pararte. En descargas y antes de tests, solo core. Si al día siguiente hay series y vas cargado, sáltatelo.</p></section>
+      <section class="card"><h2>Postura</h2><p class="muted">Cadera inclinada hacia delante y hombros hacia delante. Lo que más ayuda es ganar fuerza en glúteo, abdomen y espalda alta; estirar solo acompaña.</p>
+        <ul class="bul">
+          <li><b>En el gimnasio:</b> hip thrust, búlgara, dead bug, rueda, remos, face pull y pájaros. Ya van dentro de las sesiones.</li>
+          <li><b>Los otros 4 días:</b> rutina <a class="link" href="#/movilidad">Postura</a>, 10' guiados.</li>
+          <li><b>La idea que se repite:</b> costillas abajo, pubis hacia las costillas y glúteo apretado. Úsala al levantar peso y al correr en cuesta.</li>
+          <li><b>Durante el día:</b> levántate cada 45' y cambia de postura. No hace falta ir rígido.</li>
+          <li><b>Cómo medirlo:</b> cada 4 semanas (S5, S8, S12), foto de perfil relajado y contorno de cintura a la altura del ombligo, siempre en ayunas. Si la foto mejora y la cintura no baja, lo que queda es grasa y se arregla con la comida, no con más abdominales.</li>
+        </ul>
+        <p class="muted tiny mt">Una parte de la inclinación de la cadera es tu anatomía y no va a cambiar. Con dolor lumbar, hormigueo en brazos o piernas, o un hombro claramente más bajo que el otro, primero un fisioterapeuta.</p></section>
 
       <section class="card"><h2>Estrategia del 10K</h2><ul class="bul">${RACE_TIPS.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
 
@@ -1339,7 +1355,7 @@
       <section class="card"><h2>Si pierdes un día</h2><ul class="bul">${FATIGUE.missed.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <p class="muted">Dolor punzante o localizado en una articulación o tendón: para la sesión. Agujetas o fatiga difusa no son motivo para parar. Vigila lumbar y cadera en sentadilla, peso muerto y zancada búlgara: técnica antes que kilos.</p></section>
 
-      <section class="card"><h2>Comida y recuperación</h2><p class="muted">Volumen: ganar 0,4–0,7 kg por semana. Menús, checklist y lista de la compra en <a class="link" href="#/nutricion">Comida</a>.</p>
+      <section class="card"><h2>Comida y recuperación</h2><p class="muted">Menús, checklist y lista de la compra en <a class="link" href="#/nutricion">Comida</a>.</p>
         <div class="scroll-x"><table class="tbl"><thead><tr><th>Tipo de día</th><th>kcal</th><th>Hidratos</th></tr></thead><tbody>
           ${["doble", "pierna", "torso", "tirada", "descanso"].map((k) => { const t = targetsFor(k); return `<tr><td>${DAY_TYPES[k].name}<small class="src">${esc(DAY_TYPES[k].why)}</small></td><td>${fmtNum(t.kcal, 0)}</td><td>${t.c} g</td></tr>`; }).join("")}
         </tbody></table></div>
@@ -1783,7 +1799,7 @@
         ${boost() ? `<button class="btn ghost" id="resetBoost">Quitar ajuste de calorías</button>` : ""}
       </section>
       <section class="card"><h2>Reglas</h2><ul class="bul">${DIET_RULES.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></section>
-      <section class="card"><h2>Horario tipo</h2><p class="muted">Días dobles (lunes y viernes): carrera a media mañana y fuerza por la tarde. Miércoles (solo pierna) y días de solo carrera: a media mañana o por la tarde, igual.</p>
+      <section class="card"><h2>Horario tipo</h2><p class="muted">Días dobles (lunes y viernes): carrera a media mañana y fuerza por la tarde. Miércoles (Fuerza running) y días de solo carrera: a media mañana o por la tarde, igual.</p>
         <div class="timeline-v">
           <div><b>08:00</b><span>Desayuno: hidratos y algo de proteína, poca grasa y fibra.</span></div>
           <div><b>10:00–11:00</b><span>Carrera (o fuerza). En series y tiradas de más de 75', 30–60 g de hidratos (zumo, dátiles o isotónica).</span></div>
@@ -1994,6 +2010,7 @@
     app.dataset.view = view;
     ({ hoy: viewHoy, plan: () => viewPlan(arg), sesion: () => viewSesion(arg), fuerza: () => viewFuerza(arg), movilidad: viewMovilidad,
       nutricion: () => viewNutricion(arg), progreso: viewProgreso, guia: viewGuia, datos: viewDatos }[view] || viewHoy)();
+    Figs.start(); // miniaturas con monigote
   }
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
   loadDiario();
