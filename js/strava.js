@@ -13,11 +13,16 @@ const Strava = (() => {
     const q = new URLSearchParams({ client_id: get().id, response_type: "code", redirect_uri: redirectUri(), approval_prompt: "auto", scope: "activity:read_all", state: "strava" });
     return "https://www.strava.com/oauth/authorize?" + q;
   }
+  // Strava no puede iniciar sesión dentro de un marco (BRAIN): se abre a pantalla completa
+  function authorize() {
+    const url = authorizeUrl();
+    try { window.top.location.href = url; } catch { window.open(url, "_blank"); }
+  }
   async function tokenReq(params) {
     const c = get();
     const r = await fetch("https://www.strava.com/oauth/token", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ client_id: c.id, client_secret: c.secret, ...params }) });
-    if (!r.ok) throw new Error(r.status === 400 || r.status === 401 ? "credenciales no válidas" : "HTTP " + r.status);
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 401 ? "Strava rechaza el Client Secret o el código ha caducado. Copia otra vez el Client Secret y vuelve a conectar" : "HTTP " + r.status);
     const j = await r.json();
     set({ access: j.access_token, refresh: j.refresh_token, expires: j.expires_at, ...(j.athlete ? { athlete: j.athlete.firstname } : {}) });
     return j;
@@ -28,9 +33,13 @@ const Strava = (() => {
     history.replaceState(null, "", location.pathname + location.hash);
     if (err || !code) return { ok: false, msg: "Conexión con Strava cancelada" };
     if (!/activity:read/.test(q.get("scope") || "")) return { ok: false, msg: "Hay que permitir ver tus actividades" };
-    if (!get().secret) return { ok: false, msg: "Falta el Client Secret en este dispositivo" };
-    await tokenReq({ code, grant_type: "authorization_code" });
+    if (!get().secret) return { ok: false, code, msg: "Falta un paso: Strava se ha abierto fuera de la app. Copia este código y pégalo en la app, en «Pega la clave o el código»." };
+    await useCode(code);
     return { ok: true };
+  }
+  async function useCode(code) {
+    await tokenReq({ code, grant_type: "authorization_code" });
+    navigator.storage?.persist?.().catch(() => {}); // que el navegador no borre la conexión por falta de espacio
   }
   async function token() {
     const c = get();
@@ -73,13 +82,19 @@ const Strava = (() => {
 
   // Clave de conexión: permite pasar la conexión de Safari a la app instalada
   const key = () => { const c = get(); return btoa(JSON.stringify({ i: c.id, s: c.secret, r: c.refresh, a: c.athlete })); };
-  function useKey(k) {
-    const o = JSON.parse(atob(k.trim()));
-    if (!o.i || !o.s || !o.r) throw new Error("clave");
+  async function useKey(k) {
+    k = k.trim();
+    if (/^[0-9a-f]{40}$/i.test(k)) { // código de un solo uso devuelto por Strava en otro navegador
+      if (!get().secret) throw new Error("Primero rellena Client ID y Client Secret y pulsa Conectar");
+      return useCode(k);
+    }
+    let o = {};
+    try { o = JSON.parse(atob(k)); } catch {}
+    if (!o.i || !o.s || !o.r) throw new Error("Esa clave no es válida");
     localStorage.removeItem(KEY);
     set({ id: o.i, secret: o.s, refresh: o.r, athlete: o.a });
   }
 
-  return { get, set, connected: () => !!get().refresh, authorizeUrl, handleRedirect, runSummary, key, useKey,
+  return { get, set, connected: () => !!get().refresh, authorize, handleRedirect, runSummary, key, useKey,
     disconnect: () => { try { localStorage.removeItem(KEY); } catch {} } };
 })();

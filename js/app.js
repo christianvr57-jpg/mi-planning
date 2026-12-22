@@ -1942,34 +1942,44 @@
   }
 
   // ——— Strava ———
+  let stravaAviso = null; // resultado del último intento; se queda a la vista en la tarjeta
   function stravaCard() {
-    const c = Strava.get();
-    if (Strava.connected()) return `<section class="card"><h2>Strava</h2>
+    const c = Strava.get(), av = stravaAviso;
+    if (Strava.connected()) return `<section class="card" id="stravaCard"><h2>Strava</h2>
       <p>✓ Conectado${c.athlete ? ` como <b>${esc(c.athlete)}</b>` : ""}. Al abrir una sesión con carrera, se rellenan solos km, ritmo, FC y parciales.</p>
       <div class="actions"><button class="btn ghost" id="stKey">${ico("copy")} Copiar clave de conexión</button><button class="btn danger" id="stOff">Desconectar</button></div>
       <p class="muted tiny">La clave sirve para conectar la app instalada en el iPhone si la conexión se hizo en Safari: pégala abajo en la otra. No la compartas.</p></section>`;
-    return `<section class="card"><h2>Strava</h2>
+    return `<section class="card" id="stravaCard"><h2>Strava</h2>
       <p class="muted">Para que las carreras se rellenen solas. Se hace una vez:</p>
       <ol class="steps tiny">
         <li>Entra en <b>strava.com/settings/api</b> y crea una app (nombre: el que quieras; web: <b>${esc(location.origin)}</b>; dominio de la devolución: <b>${esc(location.hostname)}</b>).</li>
         <li>Copia aquí su <b>Client ID</b> y su <b>Client Secret</b> y pulsa Conectar.</li>
+        <li>Inicia sesión en Strava si te lo pide y pulsa <b>Autorizar</b>.</li>
       </ol>
+      ${av ? `<p class="stmsg" role="alert">${esc(av.msg)}</p>${av.code ? `<div class="actions"><button class="btn primary" id="stCode">${ico("copy")} Copiar código</button></div>` : ""}` : ""}
       <div class="grid2"><div><label for="stId">Client ID</label><input id="stId" inputmode="numeric" value="${esc(c.id || "")}"></div>
-      <div><label for="stSec">Client Secret</label><input id="stSec" type="password" value="${esc(c.secret || "")}"></div></div>
+      <div><label for="stSec">Client Secret</label><input id="stSec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.secret || "")}"></div></div>
       <div class="actions"><button class="btn primary" id="stGo">Conectar con Strava</button></div>
-      <details class="mt"><summary>¿Ya lo conectaste en otro sitio? Pega la clave</summary>
-        <input id="stPaste" placeholder="Clave de conexión"><div class="actions"><button class="btn" id="stUse">Usar clave</button></div></details>
+      <details class="mt"><summary>¿Ya lo conectaste en otro sitio? Pega la clave o el código</summary>
+        <input id="stPaste" placeholder="Clave o código" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="actions"><button class="btn" id="stUse">Usar clave</button></div></details>
       <p class="muted tiny">Todo se guarda solo en este dispositivo; no va en las copias de seguridad.</p></section>`;
   }
   function bindStravaCard() {
     const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
     on("#stGo", () => {
-      const id = $("#stId").value.trim(), secret = $("#stSec").value.trim();
+      const id = $("#stId").value.replace(/\D/g, ""), secret = $("#stSec").value.replace(/\s/g, "");
       if (!id || !secret) { toast("Rellena Client ID y Client Secret"); return; }
       Strava.set({ id, secret });
-      location.href = Strava.authorizeUrl();
+      if (!/^[0-9a-f]{40}$/i.test(secret)) { stravaAviso = { msg: `El Client Secret tiene 40 letras y números, y aquí hay ${secret.length}. Cópialo entero desde Strava.` }; viewDatos(); return; }
+      stravaAviso = null;
+      Strava.authorize();
     });
-    on("#stUse", () => { try { Strava.useKey($("#stPaste").value); toast("Strava conectado ✓"); viewDatos(); } catch { toast("Esa clave no es válida"); } });
+    on("#stUse", async () => {
+      try { await Strava.useKey($("#stPaste").value); stravaAviso = null; toast("Strava conectado ✓"); }
+      catch (e) { stravaAviso = { msg: e.message }; }
+      viewDatos();
+    });
+    on("#stCode", () => copy(stravaAviso.code, $("#stCode")));
     on("#stKey", () => copy(Strava.key(), $("#stKey")));
     on("#stOff", () => { if (confirm("¿Desconectar Strava de este dispositivo?")) { Strava.disconnect(); viewDatos(); } });
   }
@@ -2018,7 +2028,8 @@
   applyTheme();
   if (new URLSearchParams(location.search).get("state") === "strava") {
     location.hash = "#/datos";
-    Strava.handleRedirect().then((r) => { toast(r.ok ? "Strava conectado ✓" : r.msg); route(); }).catch((e) => { toast("Error con Strava: " + e.message); route(); });
+    Strava.handleRedirect().then((r) => { if (r.ok) toast("Strava conectado ✓"); else stravaAviso = r; }).catch((e) => { stravaAviso = { msg: e.message }; })
+      .finally(() => { route(); setTimeout(() => ($(".stmsg") || $("#stravaCard"))?.scrollIntoView({ block: "center" }), 150); }); // tras el salto arriba del cambio de vista
   }
   route();
 

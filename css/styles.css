@@ -911,3 +911,4 @@ output { background: var(--accent); font-weight: 700; }
 .exthumb.none::after { display: none; }
 .swapother { display: flex; gap: 8px; margin-top: 4px; }
 .swapother input { flex: 1; min-width: 0; }
+.stmsg { margin: 10px 0; color: var(--bad); font-weight: 600; }
