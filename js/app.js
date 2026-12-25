@@ -1874,6 +1874,7 @@
         <div class="actions"><button class="btn primary" id="exp">Exportar copia (.json)</button><label class="btn" for="imp">Importar copia</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
         <div class="actions"><button class="btn ghost" id="copyAll">${ico("copy")} Copiar todos los datos (JSON)</button></div>
       </section>
+      <section class="card"><h2>Panel para el ordenador</h2><p class="muted">Rutas, pulsaciones, comparaciones, carga y lecturas de entrenador, pensado para pantalla grande.</p><div class="actions"><a class="btn primary" href="panel/">Abrir el panel</a></div></section>
       ${stravaCard()}
       <section class="card" id="pushCard"><h2>Aviso diario</h2><p class="muted">Cada mañana, sobre las 7:00, una notificación con tu entreno del día.</p><div id="pushBody" class="muted tiny">Comprobando…</div></section>
       <section class="card"><h2>Apariencia</h2>

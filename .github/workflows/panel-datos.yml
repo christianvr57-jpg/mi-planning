@@ -1,0 +1,32 @@
+# Trae los entrenos nuevos a data/panel.json (web de PC en /panel/). Sin claves configuradas no hace nada.
+name: Datos del panel
+on:
+  schedule:
+    - cron: "17 5-23/3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: panel-datos
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    env:
+      INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+      STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+      STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+      STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/panel-datos.mjs
+      - name: Publicar si hay cambios
+        run: |
+          git diff --quiet data/panel.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/panel.json
+          git commit -m "Datos del panel"
+          git pull --rebase origin main
+          git push origin HEAD:main

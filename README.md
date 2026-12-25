@@ -13,3 +13,11 @@ Web app para seguir una planificación de 15 semanas hacia un 10K, con fuerza pa
 Los registros se guardan solo en el navegador (localStorage). Exporta copias desde **Datos**.
 
 El plan está en `js/plan.js`.
+
+## Panel para el ordenador (`panel/`)
+
+Web pública en `/panel/`: rutas, pulso, comparaciones, carga, fuerza, simulador de Hyrox, pruebas de movilidad y lecturas de entrenador.
+
+- Datos: `data/panel.json` (entrenos), `data/diario.json` (comida) y `js/plan.js`.
+- Actualización: `.github/workflows/panel-datos.yml` ejecuta `tools/panel-datos.mjs` cada 3 horas. Necesita el secreto `INTERVALS_API_KEY` (Suunto a través de intervals.icu) o los de Strava (`STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `STRAVA_REFRESH_TOKEN`).
+- Privacidad: `tools/panel-lib.mjs` recorta el inicio y el final de las rutas y no publica títulos ni comentarios.

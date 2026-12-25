@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mi planning · Panel</title>
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="panel.css">
+<script>try { const t = localStorage.getItem("panel-tema"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<aside class="side">
+  <a class="logo" href="#/inicio"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="2" y="2" width="36" height="24" rx="12"/><rect x="8" y="8" width="24" height="12" rx="6"/></svg><span>Mi planning</span></a>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <div class="side-foot"><button type="button" id="tema">Cambiar tema</button><a href="../">Abrir la app del móvil</a><small id="upd"></small></div>
+</aside>
+<main id="main" tabindex="-1"><p class="loading">Cargando tus datos…</p></main>
+<div id="tip" role="status" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="../js/plan.js"></script>
+<script src="../js/foods-db.js"></script>
+<script src="../js/nutrition.js"></script>
+<script src="../js/figs.js"></script>
+<script src="../js/moves.js"></script>
+<script src="metricas.js"></script>
+<script src="graficas.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
