@@ -1,9 +1,10 @@
 // Actualiza data/panel.json con los entrenos nuevos. Lo ejecuta GitHub Actions varias veces al día.
 //   INTERVALS_API_KEY → intervals.icu (recibe los datos directamente del reloj Suunto: entrenos, sueño, HRV y pulso en reposo)
 //   STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN → Strava (alternativa o complemento)
+//   DESDE=2025-03-01 → opcional, para traer historial antiguo una vez (al lanzarlo a mano en Actions)
 // Sin ninguna de las dos no toca nada.
 import fs from "node:fs";
-import { sportOf, privateRoute, zoneSecs, loadFromZones, sample, tagOf, raceOf, merge, clean } from "./panel-lib.mjs";
+import { sportOf, privateRoute, zoneSecs, loadFromZones, sample, tagOf, raceOf, merge, clean, fixGaps, fixAlt, bestEffort, addBest, BEST } from "./panel-lib.mjs";
 
 const FILE = new URL("../data/panel.json", import.meta.url);
 const db = JSON.parse(fs.readFileSync(FILE, "utf8"));
@@ -11,7 +12,7 @@ const env = process.env, DAY = 86400000;
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
 // Se revisan los últimos 14 días, o desde la última actividad guardada si es más antigua
 const last = db.activities[0]?.d.slice(0, 10) || "2026-01-01";
-const since = iso(Math.min(Date.now() - 14 * DAY, Date.parse(last) - 2 * DAY)), until = iso(Date.now() + DAY);
+const since = /^\d{4}-\d\d-\d\d$/.test(env.DESDE || "") ? env.DESDE : iso(Math.min(Date.now() - 14 * DAY, Date.parse(last) - 2 * DAY)), until = iso(Date.now() + DAY);
 const known = (a) => db.activities.find((o) => o.id === a.id || o.ids?.includes(a.id));
 const isRun = (s) => ["run", "trail"].includes(s);
 async function get(url, headers) {
@@ -19,9 +20,11 @@ async function get(url, headers) {
   if (!r.ok) throw new Error(`${new URL(url).host} respondió ${r.status} en ${new URL(url).pathname}`);
   return r.json();
 }
+const pbs = new Map(); // mejores tramos de cada carrera descargada
 function withStreams(a, st, pts) {
   if (st?.t?.length && st.h?.length) { a.z = zoneSecs(st.t, st.h); if (a.re == null) a.re = loadFromZones(a.z); }
-  if (st?.t?.length && (st.d?.length || st.h?.length)) { const s = sample(st); a.st = { t: s.t, ...(s.d?.length && a.m > 0 ? { d: s.d.map(Math.round) } : {}), ...(s.h ? { h: s.h } : {}), ...(s.a ? { a: s.a.map((x) => Math.round(x * 10) / 10) } : {}) }; }
+  if (st?.t?.length && (st.d?.length || st.h?.length)) { const s = sample(st); a.st = { t: s.t, ...(s.d?.length && a.m > 0 ? { d: s.d.map(Math.round) } : {}), ...(s.h ? { h: fixGaps(s.h) } : {}), ...(s.a ? { a: fixAlt(s.a).map((x) => Math.round(x * 10) / 10) } : {}) }; }
+  if (isRun(a.s) && st?.d?.length && st.d.length === st.t?.length) pbs.set(a.id, Object.fromEntries(BEST.map(([k, m]) => [k, bestEffort(st.t, st.d, m)]).filter(([, v]) => v)));
   if (pts?.length) Object.assign(a, privateRoute(pts.filter((_, i) => i % Math.ceil(pts.length / 300) === 0 || i === pts.length - 1), a.m, a.id));
   return clean(a);
 }
@@ -72,10 +75,12 @@ async function fromStrava() {
 }
 
 const before = JSON.stringify([db.activities, db.wellness]);
+for (const { st } of db.activities) if (st) { if (st.h) st.h = fixGaps(st.h); if (st.a) st.a = fixAlt(st.a); }
 let ran = 0, failed = 0;
 for (const [name, on, fn] of [["Strava", env.STRAVA_REFRESH_TOKEN, fromStrava], ["Suunto (intervals.icu)", env.INTERVALS_API_KEY, fromIntervals]]) {
   if (!on) { console.log(`${name}: sin configurar`); continue; }
-  try { const f = await fn(); db.activities = merge(db.activities, f); ran++; db.sources = { ...db.sources, [name.split(" ")[0].toLowerCase()]: new Date().toISOString().slice(0, 16) + "Z" }; console.log(`${name}: ${f.length} actividades nuevas`); }
+  try { const f = await fn(), had = new Set(db.activities.map((a) => a.id)); db.activities = merge(db.activities, f);
+    for (const x of f) if (!had.has(x.id) && db.activities.some((a) => a.id === x.id)) db.best = addBest(db.best, x, pbs.get(x.id)); // las que ya venían de Strava tienen sus marcas ran++; db.sources = { ...db.sources, [name.split(" ")[0].toLowerCase()]: new Date().toISOString().slice(0, 16) + "Z" }; console.log(`${name}: ${f.length} actividades nuevas`); }
   catch (e) { failed++; console.error(`${name}: ${e.message}`); }
 }
 if (ran && JSON.stringify([db.activities, db.wellness]) !== before) { db.updated = new Date().toISOString(); fs.writeFileSync(FILE, JSON.stringify(db) + "\n"); console.log("data/panel.json actualizado"); }

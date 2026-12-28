@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 5-23/3 * * *"
   workflow_dispatch:
+    inputs:
+      desde:
+        description: "Opcional: traer también lo antiguo desde esta fecha (AAAA-MM-DD)"
+        required: false
 permissions:
   contents: write
 concurrency: panel-datos
@@ -11,6 +15,7 @@ jobs:
   datos:
     runs-on: ubuntu-latest
     env:
+      DESDE: ${{ inputs.desde }}
       INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
       STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
       STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}

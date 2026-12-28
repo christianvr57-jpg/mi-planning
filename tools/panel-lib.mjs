@@ -64,6 +64,32 @@ export function sample(st, n = 120) {
   return Object.fromEntries(Object.entries(st).filter(([, v]) => v?.length === len).map(([k, v]) => [k, ix.map((i) => v[i])]));
 }
 
+// El reloj tarda unos segundos en fijar altitud y pulso y mientras graba 0: se rellena con el primer valor bueno.
+export function fixGaps(v) {
+  if (!v?.length) return v;
+  let last = v.find((x) => x); if (last == null) return undefined;
+  return v.map((x) => (x ? (last = x) : last));
+}
+export const fixAlt = (v) => { const i = v?.findIndex((x) => x) ?? -1; return i > 0 ? v.map((x, k) => (k < i ? v[i] : x)) : v; };
+
+// Mejor tiempo en segundos para cubrir «dist» metros seguidos dentro de una carrera
+export function bestEffort(t, d, dist) {
+  let best = Infinity, i = 0;
+  for (let j = 1; j < d.length; j++) {
+    while (i + 1 < j && d[j] - d[i + 1] >= dist) i++;
+    const m = d[j] - d[i]; if (m < dist) continue;
+    best = Math.min(best, ((t[j] - t[i]) * dist) / m);
+  }
+  return Number.isFinite(best) ? Math.round(best) : null;
+}
+export const BEST = [["1 km", 1000], ["3 km", 3000], ["5 km", 5000], ["10 km", 10000]];
+// Añade las marcas de una carrera nueva y deja las tres mejores de cada distancia
+export function addBest(list, a, pb) {
+  const out = [...list];
+  for (const [k, sec] of Object.entries(pb || {})) if (sec > parseFloat(k) * 165 && !out.some((b) => b.k === k && b.id === a.id)) out.push({ k, sec, d: a.d.slice(0, 10), id: a.id });
+  return BEST.flatMap(([k]) => out.filter((b) => b.k === k).sort((x, y) => x.sec - y.sec).slice(0, 3));
+}
+
 // Del texto libre solo se publica el tipo de entreno («7 × 1000 a 4:45»), nunca nombres ni comentarios
 export function tagOf(text = "") {
   const s = text.toLowerCase().replace(/,/g, ".");
@@ -86,10 +112,12 @@ const ms = (d) => Date.parse(d.slice(0, 19) + "Z");
 export function merge(old, fresh) {
   const out = [...old];
   for (const f of fresh) {
-    const i = out.findIndex((o) => o.id === f.id || (o.s === f.s && Math.abs(ms(o.d) - ms(f.d)) < 900000));
+    // Cada fuente puede llamar distinto al deporte: si empiezan a la vez (3 min) y duran lo mismo, también es la misma
+    const same = (o, f) => { const dt = Math.abs(ms(o.d) - ms(f.d)); return (o.s === f.s && dt < 900000) || (dt < 180000 && Math.abs((o.el || o.t) - (f.el || f.t)) < 0.1 * (o.el || o.t)); };
+    const i = out.findIndex((o) => o.id === f.id || same(o, f));
     if (i < 0) { out.push(f); continue; }
     const o = out[i], n = { ...o };
-    for (const [k, v] of Object.entries(f)) if (v != null && v !== "" && k !== "id") n[k] = v;
+    for (const [k, v] of Object.entries(f)) if (v != null && v !== "" && k !== "id" && k !== "s") n[k] = v;
     if (o.re != null) n.re = o.re; // la carga no cambia de escala al cambiar de fuente
     if (f.id !== o.id) n.ids = [...new Set([...(o.ids || []), f.id])]; // para no volver a descargarla
     out[i] = n;
