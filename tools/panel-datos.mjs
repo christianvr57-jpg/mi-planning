@@ -33,9 +33,9 @@ async function fromIntervals() {
   const h = { Authorization: "Basic " + Buffer.from("API_KEY:" + env.INTERVALS_API_KEY).toString("base64") }, base = "https://intervals.icu/api/v1";
   const list = await get(`${base}/athlete/0/activities?oldest=${since}&newest=${until}`, h), out = [];
   for (const x of list) {
-    if (!x.type || x.source === "STRAVA") continue; // intervals.icu no entrega por API lo que le llega de Strava
+    if (!x.type || x.source === "STRAVA" || x.elapsed_time < 180) continue; // intervals.icu no entrega por API lo que le llega de Strava
     const a = { id: String(x.id), src: "suunto", d: x.start_date_local, s: sportOf(x.type), m: Math.round(x.distance || 0), t: x.moving_time, el: x.elapsed_time, up: Math.round(x.total_elevation_gain || 0),
-      hr: x.average_heartrate, hrm: x.max_heartrate, cad: x.average_cadence ? Math.round(x.average_cadence * (isRun(sportOf(x.type)) && x.average_cadence < 120 ? 2 : 1)) : null, kc: x.calories,
+      hr: x.average_heartrate, hrm: x.max_heartrate, cad: x.average_cadence ? Math.round(x.average_cadence * ((isRun(sportOf(x.type)) || sportOf(x.type) === "camina") && x.average_cadence < 100 ? 2 : 1)) : null, kc: x.calories,
       tag: tagOf(`${x.name || ""} ${x.description || ""}`), race: raceOf(x.name), rpe: x.icu_rpe };
     if (known(a)) continue;
     let st = null, pts = null;

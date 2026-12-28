@@ -108,6 +108,8 @@ export function tagOf(text = "") {
 export const raceOf = (name = "") => (/\b\d+([.,]\d+)?\s*k\b/i.test(name) ? name.trim().slice(0, 40) : "");
 
 const ms = (d) => Date.parse(d.slice(0, 19) + "Z");
+// Lo que ya estaba bien se queda: la segunda fuente aporta pulso, zonas, gráficas y ruta, pero no pisa el resumen ni el tipo de entreno
+const KEEP = ["s", "d", "m", "t", "el", "up", "cad", "re", "tag", "race", "g"];
 // Une actividades de varias fuentes. Si dos empiezan con menos de 15 min de diferencia y son del mismo deporte, son la misma.
 export function merge(old, fresh) {
   const out = [...old];
@@ -117,8 +119,7 @@ export function merge(old, fresh) {
     const i = out.findIndex((o) => o.id === f.id || same(o, f));
     if (i < 0) { out.push(f); continue; }
     const o = out[i], n = { ...o };
-    for (const [k, v] of Object.entries(f)) if (v != null && v !== "" && k !== "id" && k !== "s") n[k] = v;
-    if (o.re != null) n.re = o.re; // la carga no cambia de escala al cambiar de fuente
+    for (const [k, v] of Object.entries(f)) if (v != null && v !== "" && k !== "id" && !(KEEP.includes(k) && o[k] != null && o[k] !== "" && (o[k] !== 0 || k === "re"))) n[k] = v;
     if (f.id !== o.id) n.ids = [...new Set([...(o.ids || []), f.id])]; // para no volver a descargarla
     out[i] = n;
   }
