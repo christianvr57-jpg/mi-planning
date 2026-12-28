@@ -80,7 +80,9 @@ let ran = 0, failed = 0;
 for (const [name, on, fn] of [["Strava", env.STRAVA_REFRESH_TOKEN, fromStrava], ["Suunto (intervals.icu)", env.INTERVALS_API_KEY, fromIntervals]]) {
   if (!on) { console.log(`${name}: sin configurar`); continue; }
   try { const f = await fn(), had = new Set(db.activities.map((a) => a.id)); db.activities = merge(db.activities, f);
-    for (const x of f) if (!had.has(x.id) && db.activities.some((a) => a.id === x.id)) db.best = addBest(db.best, x, pbs.get(x.id)); // las que ya venían de Strava tienen sus marcas ran++; db.sources = { ...db.sources, [name.split(" ")[0].toLowerCase()]: new Date().toISOString().slice(0, 16) + "Z" }; console.log(`${name}: ${f.length} actividades nuevas`); }
+    // Las que ya venían de Strava tienen sus marcas
+    for (const x of f) if (!had.has(x.id) && db.activities.some((a) => a.id === x.id)) db.best = addBest(db.best, x, pbs.get(x.id));
+    ran++; db.sources = { ...db.sources, [name.split(" ")[0].toLowerCase()]: new Date().toISOString().slice(0, 16) + "Z" }; console.log(`${name}: ${f.length} actividades nuevas`); }
   catch (e) { failed++; console.error(`${name}: ${e.message}`); }
 }
 if (ran && JSON.stringify([db.activities, db.wellness]) !== before) { db.updated = new Date().toISOString(); fs.writeFileSync(FILE, JSON.stringify(db) + "\n"); console.log("data/panel.json actualizado"); }
